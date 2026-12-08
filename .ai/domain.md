@@ -327,7 +327,7 @@ PoohMa では、CSVエクスポート・インポートを単なるバックア�
 
 ### 9.2 CSV 差分インポートの判定ルール
 
-- **CREATE**: `RecordId` が空または列なし。新規レコードとして登録（OGP・ふりがな自動補完、ヒント暗号化）。
+- **CREATE**: `RecordId` が空または列なし。新規レコードとして登録（OGP・ふりがな自動補完、ヒント暗号化、`OwnerType` が空欄または列なしの場合はアカウントの `users.defaultOwnerType` を適用）。
 - **UPDATE**: `RecordId` が一致し、DB上の値と差分がある場合。非空セルのみを更新。
 - **SKIP**: 全項目一致、またはCSV側の全セルが空の場合。既存値を維持（空セルによる意図しないデータ削除を完全防止）。
 - **ERROR**: 存在しない `RecordId`、CSV内での重複 `RecordId`、異なるレコードに属する `CredentialId`。
@@ -402,6 +402,9 @@ PoohMa では、CSVエクスポート・インポートを単なるバックア�
 - **所有権の厳格な二分法**:
   - `ownerType === "user"`: 個人所有レコード。作成者のアカウントにのみ紐づき、家族所属後も非公開。
   - `ownerType === "family"`: 家族共有レコード。家族内の全員が閲覧可能であり、個別管理者（admins）またはファミリー管理者が管理。
+- **アカウント単位のデフォルト共有設定 (`users.defaultOwnerType`)**:
+  - 各 PoohMa アカウント（`users`）は新規登録時の初期所有設定 `defaultOwnerType: "user" | "family"` を保持する（`syncUser` / `createAccount` による作成時初期値は `"user"`）。
+  - Web 新規登録画面（`/records/new`・拡張機能追加導線）および CSV インポートの新規追加行（`OwnerType` 空欄または列省略時）に適用され、登録画面での個別変更や明示的 CSV 指定・既存更新行の維持（空欄時不変）を妨げない。
 - **全レコード設定済み前提（後方互換フォールバックの排除）**:
   - 本番・検証環境ともにすべてのレコードに対して `ownerType`（`"user"` または `"family"`）がマイグレーションおよび初期設定済みであり、未設定（`undefined`）レコードは存在しない。
   - アプリケーションコード側で `getEffectiveOwnerType` などの未設定フォールバックを過剰に追加・維持することは、コードの認知的複雑性を増やし KISS 原則に反するため行わない。バックエンドおよびクライアントの所有権判定は `record.ownerType === "user"` の直接比較で一貫させる。
@@ -414,13 +417,13 @@ PoohMa では、過去の機能拡張に伴い暫定的に `v.optional()` とさ
 
 ### 13.1 必須化されたフィールド一覧
 
-| テーブル              | 必須化されたフィールド                                                                 | 整合性保証と初期値ルール                                                                                                                                    |
-| :-------------------- | :------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `families`            | `masterKeyEncrypted`, `masterKeyIv`, `masterKeySalt`, `kdfIterations`, `cryptoVersion` | 家族作成時に暗号資材・KDFメタデータをアトミックに初期化。レガシー家族はバックフィル完了済み。                                                               |
-| `users`               | `createdAt`                                                                            | アカウント作成（`createAccount` / `syncUser`）時に `Date.now()` で初期化。                                                                                  |
-| `serviceRecords`      | `familyId`, `sortKey`, `ownerType`, `admins`, `revision`, `updatedByAccountId`         | レコード作成・インポート時に必須。共有設定変更・資格情報変更等の全 mutation で `updatedAt`, `revision`, `updatedByAccountId` がアトミックに同期更新される。 |
-| `pendingExportVaults` | `kdfIterations`, `cryptoVersion`                                                       | 被キック時の Vault 生成時に旧家族の KDF メタデータを完全退避。                                                                                              |
-| `credentials`         | `stableId`                                                                             | レコード内クレデンシャルの安定識別子として作成時に UUID v4 を自動採番。                                                                                     |
+| テーブル              | 必須化されたフィールド                                                                 | 整合性保証と初期値ルール                                                                                                                                                |
+| :-------------------- | :------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `families`            | `masterKeyEncrypted`, `masterKeyIv`, `masterKeySalt`, `kdfIterations`, `cryptoVersion` | 家族作成時に暗号資材・KDFメタデータをアトミックに初期化。レガシー家族はバックフィル完了済み。                                                                           |
+| `users`               | `createdAt`, `defaultOwnerType`                                                        | アカウント作成（`createAccount` / `syncUser`）時に `createdAt: Date.now()` および `defaultOwnerType: "user"` で初期化。既存ユーザーは `"user"` でバックフィル完了済み。 |
+| `serviceRecords`      | `familyId`, `sortKey`, `ownerType`, `admins`, `revision`, `updatedByAccountId`         | レコード作成・インポート時に必須。共有設定変更・資格情報変更等の全 mutation で `updatedAt`, `revision`, `updatedByAccountId` がアトミックに同期更新される。             |
+| `pendingExportVaults` | `kdfIterations`, `cryptoVersion`                                                       | 被キック時の Vault 生成時に旧家族の KDF メタデータを完全退避。                                                                                                          |
+| `credentials`         | `stableId`                                                                             | レコード内クレデンシャルの安定識別子として作成時に UUID v4 を自動採番。                                                                                                 |
 
 ### 13.2 整合性保証の原則
 

@@ -19,8 +19,11 @@ import {
   ChevronRight,
   Database,
   Download,
+  Lock,
   Mail,
+  Share2,
   Tag,
+  Users,
 } from "lucide-react";
 import { type SubmitEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -38,6 +41,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useAccount } from "@/hooks/useAccount";
 import { LOGOUT_FLAG_KEY } from "@/hooks/useConvexFirebaseAuth";
 import { useExportCsv } from "@/hooks/useExportCsv";
@@ -112,10 +116,43 @@ function SettingsComponent() {
   const { handleExport, isExporting } = useExportCsv();
 
   const updateProfile = useMutation(api.users.updateProfile);
+  const updateDefaultOwnerTypeMutation = useMutation(
+    api.users.updateDefaultOwnerType,
+  );
   const deleteAllAccountsConvex = useMutation(api.users.deleteAllAccounts);
   const updateEmailSettingsMutation = useMutation(
     api.users.updateEmailNotificationSettings,
   );
+
+  const [defaultOwnerType, setDefaultOwnerType] = useState<"user" | "family">(
+    currentAccount?.defaultOwnerType ?? "user",
+  );
+  const [isUpdatingDefaultOwnerType, setIsUpdatingDefaultOwnerType] =
+    useState(false);
+
+  useEffect(() => {
+    setDefaultOwnerType(currentAccount?.defaultOwnerType ?? "user");
+  }, [currentAccount?.defaultOwnerType]);
+
+  const handleUpdateDefaultOwnerType = async (nextValue: "user" | "family") => {
+    if (isUpdatingDefaultOwnerType || nextValue === defaultOwnerType) return;
+    const previousValue = defaultOwnerType;
+    setIsUpdatingDefaultOwnerType(true);
+    setDefaultOwnerType(nextValue);
+    try {
+      await updateDefaultOwnerTypeMutation({
+        accountId: activeAccountId || undefined,
+        defaultOwnerType: nextValue,
+      });
+      await queryClient.invalidateQueries({ queryKey: ["authUser"] });
+      toast.success("デフォルト共有設定を更新しました");
+    } catch (_error) {
+      setDefaultOwnerType(previousValue);
+      toast.error("デフォルト共有設定の更新に失敗しました");
+    } finally {
+      setIsUpdatingDefaultOwnerType(false);
+    }
+  };
 
   const [emailSettings, setEmailSettings] = useState({
     notifyRecordChanges:
@@ -415,6 +452,63 @@ function SettingsComponent() {
             </button>
           </div>
         </form>
+      </div>
+
+      <div className="rounded-lg bg-card p-6 shadow-card border border-border/50 mt-8">
+        <div className="flex items-center gap-2 mb-2 border-b border-border pb-4">
+          <Share2 className="h-5 w-5 text-orange-500" />
+          <h2 className="text-[18px] font-semibold text-foreground tracking-geist-ui">
+            レコード設定
+          </h2>
+        </div>
+        <div className="space-y-6 pt-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <p
+                id="default-owner-type-label"
+                className="text-[14px] font-medium text-foreground"
+              >
+                デフォルト共有設定
+              </p>
+              <p className="text-[12px] text-muted-foreground mt-1">
+                サービスを新規登録する際や、CSV取り込みで共有範囲（OwnerType）が未指定の新規追加行に初期適用される所有設定を選択します。個別の登録画面でいつでも切り替えられます。
+              </p>
+            </div>
+            <ToggleGroup
+              aria-labelledby="default-owner-type-label"
+              type="single"
+              spacing={2}
+              value={defaultOwnerType}
+              disabled={isUpdatingDefaultOwnerType}
+              onValueChange={(val) => {
+                if (val === "user" || val === "family") {
+                  void handleUpdateDefaultOwnerType(val);
+                }
+              }}
+              variant="outline"
+              className="w-full sm:w-auto justify-start gap-2 shrink-0"
+            >
+              <ToggleGroupItem
+                value="user"
+                disabled={isUpdatingDefaultOwnerType}
+                aria-label="自分のみ（個人用）"
+                className="flex-1 sm:flex-initial py-2 px-3 sm:px-4 text-xs sm:text-[13px] font-medium border rounded-md data-[state=on]:bg-orange-500 data-[state=on]:text-white data-[state=on]:border-orange-500 transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Lock className="h-3.5 w-3.5" />
+                <span>自分のみ（個人用）</span>
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                value="family"
+                disabled={isUpdatingDefaultOwnerType}
+                aria-label="家族と共有"
+                className="flex-1 sm:flex-initial py-2 px-3 sm:px-4 text-xs sm:text-[13px] font-medium border rounded-md data-[state=on]:bg-blue-600 data-[state=on]:text-white data-[state=on]:border-blue-600 transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Users className="h-3.5 w-3.5" />
+                <span>家族と共有</span>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+        </div>
       </div>
 
       <div className="rounded-lg bg-card p-6 shadow-card border border-border/50 mt-8">

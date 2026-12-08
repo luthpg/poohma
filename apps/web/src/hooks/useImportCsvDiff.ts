@@ -40,6 +40,17 @@ export interface DiffItem {
 
 export interface UseImportCsvDiffOptions {
   accountId?: Id<"users">;
+  defaultOwnerType?: "user" | "family";
+}
+
+export function resolveCreateOwnerType(
+  rawOwnerType: string | undefined,
+  defaultOwnerType: "user" | "family" = "user",
+): "user" | "family" {
+  const normalized = (rawOwnerType || "").trim().toLowerCase();
+  if (normalized === "family") return "family";
+  if (normalized === "user") return "user";
+  return defaultOwnerType;
 }
 
 const IMPORT_TOAST_ID = "csv-import-progress";
@@ -47,6 +58,7 @@ const APPLY_TOAST_ID = "csv-apply-progress";
 
 export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
   const accountId = options?.accountId;
+  const defaultOwnerType = options?.defaultOwnerType ?? "user";
   const convex = useConvex();
   const applyImportDiffMutation = useMutation(api.records.applyImportDiff);
   const { masterKey, requireUnlock, encryptHint } = usePasscode();
@@ -267,8 +279,11 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
 
           // 2. 新規作成 (CREATE)
           if (!recordId) {
-            const isFamily =
-              (row.OwnerType || "").trim().toLowerCase() === "family";
+            const resolvedOwnerType = resolveCreateOwnerType(
+              row.OwnerType,
+              defaultOwnerType,
+            );
+            const isFamily = resolvedOwnerType === "family";
             const warnings = isFamily ? checkAdminWarnings(row.Admins) : [];
             preliminaryItems.push({
               index,
@@ -664,10 +679,10 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
                 .split(",")
                 .map((a) => a.trim().toLowerCase())
                 .filter(Boolean);
-              const ownerType =
-                (row.OwnerType || "").trim().toLowerCase() === "family"
-                  ? "family"
-                  : "user";
+              const ownerType = resolveCreateOwnerType(
+                row.OwnerType,
+                defaultOwnerType,
+              );
               const isArchivedStr = (row.IsArchived || "").trim().toLowerCase();
               const isArchived = isArchivedStr === "true";
 
@@ -819,7 +834,14 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
         setIsAnalyzing(false);
       }
     },
-    [convex, masterKey, requireUnlock, encryptHint, accountId],
+    [
+      convex,
+      masterKey,
+      requireUnlock,
+      encryptHint,
+      accountId,
+      defaultOwnerType,
+    ],
   );
 
   const applyDiff = useCallback(

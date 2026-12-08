@@ -6,9 +6,12 @@ import { useImportCsvDiff } from "@/hooks/useImportCsvDiff";
 const mockQuery = vi.fn();
 const mockMutation = vi.fn();
 
+const mockAction = vi.fn().mockResolvedValue({});
+
 vi.mock("convex/react", () => ({
   useConvex: () => ({
     query: mockQuery,
+    action: mockAction,
   }),
   useMutation: () => mockMutation,
 }));
@@ -151,5 +154,67 @@ describe("useImportCsvDiff - パースエラー制御と生エラー非露出", 
       "CSV解析中にエラーが発生しました。ファイル形式をご確認ください。",
       expect.anything(),
     );
+  });
+});
+
+describe("resolveCreateOwnerType & defaultOwnerType の検証", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockQuery.mockImplementation((_queryRef: unknown) => {
+      // 1st query: getRecordsForDiffImport ([]), 2nd query: getFamilyMembers
+      return Promise.resolve([]);
+    });
+  });
+
+  it("resolveCreateOwnerType: 空欄・未指定時のみデフォルト共有設定を採用し、明示値 (user/family) を優先すること", async () => {
+    const { resolveCreateOwnerType } = await import("@/hooks/useImportCsvDiff");
+    expect(resolveCreateOwnerType(undefined, "user")).toBe("user");
+    expect(resolveCreateOwnerType("", "family")).toBe("family");
+    expect(resolveCreateOwnerType("   ", "family")).toBe("family");
+    expect(resolveCreateOwnerType("user", "family")).toBe("user");
+    expect(resolveCreateOwnerType(" USER ", "family")).toBe("user");
+    expect(resolveCreateOwnerType("family", "user")).toBe("family");
+    expect(resolveCreateOwnerType(" Family ", "user")).toBe("family");
+  });
+
+  it("useImportCsvDiff({ defaultOwnerType: 'family' }): OwnerType 未指定/空欄の新規作成行に 'family' が適用され、明示 'user' が維持されること", async () => {
+    mockQuery
+      .mockResolvedValueOnce([]) // getRecordsForDiffImport
+      .mockResolvedValueOnce({
+        users: [{ email: "member@example.com" }],
+      }); // getFamilyMembers
+
+    const { result } = renderHook(() =>
+      useImportCsvDiff({ defaultOwnerType: "family" }),
+    );
+
+    const csvContent = [
+      "Title,OwnerType,Admins,LoginID1",
+      "DefaultFamilyRow,,outsider@example.com,u1@example.com",
+      "ExplicitUserRow,user,outsider@example.com,u2@example.com",
+    ].join("\n");
+
+    const file = new File([csvContent], "default_owner.csv", {
+      type: "text/csv",
+    });
+
+    await act(async () => {
+      await result.current.handleFileSelect(file);
+    });
+
+    expect(result.current.isPreviewOpen).toBe(true);
+    expect(result.current.diffItems).toHaveLength(2);
+
+    const item0 = result.current.diffItems[0];
+    expect(item0?.action).toBe("CREATE");
+    expect(item0?.createPayload?.ownerType).toBe("family");
+    expect(item0?.warnings?.[0]).toContain(
+      "家族外メンバー (outsider@example.com)",
+    );
+
+    const item1 = result.current.diffItems[1];
+    expect(item1?.action).toBe("CREATE");
+    expect(item1?.createPayload?.ownerType).toBe("user");
+    expect(item1?.warnings).toBeUndefined();
   });
 });

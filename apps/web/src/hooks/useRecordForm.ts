@@ -210,6 +210,7 @@ export function useRecordForm(
   // 明示的キャンセル時のドラフト破棄（復元トーストおよびキャンセル時に利用）
   const discardDraft = useCallback(() => {
     saveGenerationRef.current += 1;
+    isRestoredRef.current = false;
     clearRecordDraft({ targetRecordId, draftId });
     setInternalDraftSaveStatus("idle");
     const currentBaseline = baselineValuesRef.current;
@@ -289,6 +290,29 @@ export function useRecordForm(
   // Auto-Save 処理（debounce & visibilitychange/pagehide）
   const valuesRef = useRef(values);
   valuesRef.current = values;
+
+  const desiredDefaultOwnerType = initialValues?.ownerType ?? "user";
+  useEffect(() => {
+    if (targetRecordId) return;
+    setBaselineValuesState((prev) =>
+      prev?.ownerType === desiredDefaultOwnerType
+        ? prev
+        : { ...prev, ownerType: desiredDefaultOwnerType },
+    );
+    if (isRestoredRef.current) return;
+    if (JSON.stringify(valuesRef.current) !== initialValuesJsonRef.current) {
+      return;
+    }
+    if (valuesRef.current.ownerType === desiredDefaultOwnerType) return;
+
+    const updatedValues: RecordFormValues = {
+      ...valuesRef.current,
+      ownerType: desiredDefaultOwnerType,
+    };
+    setValues(updatedValues);
+    initialValuesJsonRef.current = JSON.stringify(updatedValues);
+  }, [targetRecordId, desiredDefaultOwnerType]);
+
   const restoredMetadataRef = useRef(restoredMetadata);
   restoredMetadataRef.current = restoredMetadata;
   const editingMetadataRef = useRef(editingMetadata);

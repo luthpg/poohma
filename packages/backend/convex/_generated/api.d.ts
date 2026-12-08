@@ -23,6 +23,7 @@ import type * as demo from "../demo.js";
 import type * as extensionAuth from "../extensionAuth.js";
 import type * as families from "../families.js";
 import type * as http from "../http.js";
+import type * as migrations from "../migrations.js";
 import type * as onboarding from "../onboarding.js";
 import type * as records from "../records.js";
 import type * as recovery from "../recovery.js";
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   extensionAuth: typeof extensionAuth;
   families: typeof families;
   http: typeof http;
+  migrations: typeof migrations;
   onboarding: typeof onboarding;
   records: typeof records;
   recovery: typeof recovery;

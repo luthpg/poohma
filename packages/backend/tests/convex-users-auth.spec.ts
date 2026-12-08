@@ -117,6 +117,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
 
       await t.run(async (ctx) => {
         acc1Id = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "existing_user_uid",
           email: "old@example.com",
@@ -125,6 +126,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: 1000,
         });
         acc2Id = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "existing_user_uid",
           email: "old@example.com",
@@ -176,6 +178,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         oldAccId1 = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "old_firebase_uid",
           email: "recreated@example.com",
@@ -184,6 +187,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: 1000,
         });
         oldAccId2 = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "old_firebase_uid",
           email: "recreated@example.com",
@@ -387,6 +391,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       let otherAccId!: Id<"users">;
       await t.run(async (ctx) => {
         otherAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "other_user_owner",
           email: "other@example.com",
@@ -414,6 +419,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       let nonExistentId!: Id<"users">;
       await t.run(async (ctx) => {
         const dummy = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "temp",
           email: "temp@example.com",
@@ -477,6 +483,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
 
         // 孤立 familyId を持つアカウント
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "get_acc_user",
           email: "getacc@example.com",
@@ -486,6 +493,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
         });
         // 有効な familyId を持つアカウント
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "get_acc_user",
           email: "getacc@example.com",
@@ -495,6 +503,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
         });
         // 家族なしアカウント
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "get_acc_user",
           email: "getacc@example.com",
@@ -539,6 +548,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         userAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "solo_family_user",
           email: "solo@example.com",
@@ -562,6 +572,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         const otherUserAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "other_req_user",
           email: "other@example.com",
@@ -611,6 +622,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         leavingAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "leaving_member_uid",
           email: "leaving@example.com",
@@ -619,6 +631,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         remainingAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "remaining_member_uid",
           email: "remaining@example.com",
@@ -691,6 +704,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         userAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "no_family_user",
           email: "nofam@example.com",
@@ -763,6 +777,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         myAcc1 = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "delete_all_multi_user",
           email: "delmulti@example.com",
@@ -771,6 +786,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         otherAcc = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "other_member_uid",
           email: "other@example.com",
@@ -779,6 +795,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         myAcc2 = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "delete_all_multi_user",
           email: "delmulti@example.com",
@@ -887,6 +904,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         acc1Id = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "internal_user_uid",
           email: "internal@example.com",
@@ -896,6 +914,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "internal_user_uid",
           email: "internal@example.com",
@@ -904,6 +923,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         otherAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "other_uid",
           email: "other@example.com",
@@ -954,6 +974,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         userWithFamId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "uid_fam",
           email: "fam@example.com",
@@ -962,6 +983,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         userWithoutFamId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "uid_nofam",
           email: "nofam@example.com",
@@ -984,6 +1006,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       let nonExistentId!: Id<"users">;
       await t.run(async (ctx) => {
         const temp = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "temp",
           email: "t@example.com",
@@ -1020,6 +1043,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       let accountId!: Id<"users">;
       await t.run(async (ctx) => {
         accountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "user_device_test",
           email: "device@example.com",
@@ -1061,6 +1085,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
 
       await t.run(async (ctx) => {
         myAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "login_fb_user",
           email: "loginfb@example.com",
@@ -1068,6 +1093,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         otherAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "other_login_user",
           email: "other@example.com",
@@ -1109,6 +1135,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       let testAccId!: Id<"users">;
       await t.run(async (ctx) => {
         testAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "cleanup_user_small",
           email: "clean_small@example.com",
@@ -1157,6 +1184,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       let testAccId!: Id<"users">;
       await t.run(async (ctx) => {
         testAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "cleanup_user_100",
           email: "clean100@example.com",
@@ -1188,6 +1216,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       const t = convexTest(schema, modules);
       await t.run(async (ctx) => {
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "user_bio_test",
           email: "bio@example.com",
@@ -1273,6 +1302,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       let dummyAccId!: Id<"users">;
       await t.run(async (ctx) => {
         dummyAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "dummy_target",
           email: "dummy@example.com",
@@ -1308,6 +1338,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         viewerId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "viewer",
           userId: "viewer_user",
           email: "viewer@example.com",
@@ -1345,6 +1376,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         adminId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "admin",
           userId: "admin_user",
           email: "admin@example.com",
@@ -1353,6 +1385,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
           updatedAt: Date.now(),
         });
         viewerId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "viewer",
           userId: "viewer_user",
           email: "viewer@example.com",
@@ -1409,6 +1442,7 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
 
       await t.run(async (ctx) => {
         userAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           familyRole: "viewer",
           userId: "notif_user",
           email: "notif@example.com",
@@ -1482,6 +1516,248 @@ describe("users.ts & customBuilders.ts / 認証・認可・セキュリティ境
       expect(resBatchOff.settings.notifyFamilyActivity).toBe(false);
       expect(resBatchOff.settings.notifyDataExport).toBe(false);
       expect(resBatchOff.settings.notifySecuritySettings).toBe(false);
+    });
+  });
+
+  describe("デフォルト共有設定 (defaultOwnerType) の検証", () => {
+    it("syncUser / createAccount の新規作成時に defaultOwnerType: 'user' が設定され、再同期やUID引き継ぎ時は既存の 'family' が維持されること", async () => {
+      const t = convexTest(schema, modules);
+
+      // 1. 完全新規の syncUser
+      const freshUser = t.withIdentity({
+        subject: "fresh_uid_1",
+        email: "fresh@example.com",
+        emailVerified: true,
+      });
+      const freshAccId = await freshUser.mutation(api.users.syncUser, {
+        displayName: "新規ユーザー",
+      });
+
+      await t.run(async (ctx) => {
+        const doc = await ctx.db.get(freshAccId);
+        expect(doc?.defaultOwnerType).toBe("user");
+      });
+
+      // 2. createAccount による追加サブアカウント
+      const subAccId = await freshUser.mutation(api.users.createAccount, {
+        name: "家族共有サブ",
+      });
+      await t.run(async (ctx) => {
+        const subDoc = await ctx.db.get(subAccId);
+        expect(subDoc?.defaultOwnerType).toBe("user");
+      });
+
+      // 3. "family" に設定した後の既存ユーザー syncUser で上書きされないこと
+      await freshUser.mutation(api.users.updateDefaultOwnerType, {
+        accountId: freshAccId,
+        defaultOwnerType: "family",
+      });
+      await freshUser.mutation(api.users.syncUser, {
+        displayName: "再同期",
+      });
+      await t.run(async (ctx) => {
+        const doc = await ctx.db.get(freshAccId);
+        expect(doc?.defaultOwnerType).toBe("family");
+      });
+
+      // 4. 同一メール・別 UID 引き継ぎ時も既存の "family" 設定が維持されること
+      let takeoverAccId!: Id<"users">;
+      await t.run(async (ctx) => {
+        takeoverAccId = await ctx.db.insert("users", {
+          userId: "legacy_takeover_uid",
+          email: "takeover@example.com",
+          familyRole: "viewer",
+          defaultOwnerType: "family",
+          createdAt: 1000,
+          updatedAt: 1000,
+        });
+      });
+
+      const newUidUser = t.withIdentity({
+        subject: "new_takeover_uid",
+        email: "takeover@example.com",
+        emailVerified: true,
+      });
+      await newUidUser.mutation(api.users.syncUser, {
+        displayName: "再作成後",
+      });
+      await t.run(async (ctx) => {
+        const doc = await ctx.db.get(takeoverAccId);
+        expect(doc?.userId).toBe("new_takeover_uid");
+        expect(doc?.defaultOwnerType).toBe("family");
+      });
+    });
+
+    it("updateDefaultOwnerType: 未認証・IDOR・マルチアカウント曖昧性を拒否し、対象アカウントのみ更新して getAccounts / getUserByFirebaseUid へ反映されること", async () => {
+      const t = convexTest(schema, modules);
+      let accAId!: Id<"users">;
+      let accBId!: Id<"users">;
+      let victimAccId!: Id<"users">;
+
+      await t.run(async (ctx) => {
+        accAId = await ctx.db.insert("users", {
+          userId: "owner_multi_uid",
+          email: "owner@example.com",
+          displayName: "個人用",
+          familyRole: "viewer",
+          defaultOwnerType: "user",
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+        accBId = await ctx.db.insert("users", {
+          userId: "owner_multi_uid",
+          email: "owner@example.com",
+          displayName: "実家用",
+          familyRole: "viewer",
+          defaultOwnerType: "user",
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+        victimAccId = await ctx.db.insert("users", {
+          userId: "victim_uid",
+          email: "victim@example.com",
+          displayName: "他人",
+          familyRole: "viewer",
+          defaultOwnerType: "user",
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+      });
+
+      // 未認証は拒否
+      await expect(
+        t.mutation(api.users.updateDefaultOwnerType, {
+          defaultOwnerType: "family",
+        }),
+      ).rejects.toThrow("Unauthenticated");
+
+      const ownerClient = t.withIdentity({
+        subject: "owner_multi_uid",
+        email: "owner@example.com",
+        emailVerified: true,
+      });
+
+      // 他人の accountId 指定は IDOR 拒否
+      await expect(
+        ownerClient.mutation(api.users.updateDefaultOwnerType, {
+          accountId: victimAccId,
+          defaultOwnerType: "family",
+        }),
+      ).rejects.toThrow("Unauthorized");
+
+      // マルチアカウント時に accountId 省略は拒否
+      await expect(
+        ownerClient.mutation(api.users.updateDefaultOwnerType, {
+          defaultOwnerType: "family",
+        }),
+      ).rejects.toThrow("Account ID is required for multi-account users");
+
+      // アカウント B のみ "family" に更新
+      const updateRes = await ownerClient.mutation(
+        api.users.updateDefaultOwnerType,
+        {
+          accountId: accBId,
+          defaultOwnerType: "family",
+        },
+      );
+      expect(updateRes).toEqual({ success: true, defaultOwnerType: "family" });
+
+      // getAccounts にアカウント単位で独立反映されること
+      const accounts = await ownerClient.query(api.users.getAccounts, {});
+      expect(accounts.find((a) => a._id === accAId)?.defaultOwnerType).toBe(
+        "user",
+      );
+      expect(accounts.find((a) => a._id === accBId)?.defaultOwnerType).toBe(
+        "family",
+      );
+
+      // SSR 用 getUserByFirebaseUid でもルート・accounts の双方が一致すること
+      const ssrUser = await t.query(internal.users.getUserByFirebaseUid, {
+        userId: "owner_multi_uid",
+        accountId: accBId,
+      });
+      expect(ssrUser?.defaultOwnerType).toBe("family");
+      expect(
+        ssrUser?.accounts.find((a) => a._id === accAId)?.defaultOwnerType,
+      ).toBe("user");
+      expect(
+        ssrUser?.accounts.find((a) => a._id === accBId)?.defaultOwnerType,
+      ).toBe("family");
+
+      // "user" に戻せること
+      const revertRes = await ownerClient.mutation(
+        api.users.updateDefaultOwnerType,
+        {
+          accountId: accBId,
+          defaultOwnerType: "user",
+        },
+      );
+      expect(revertRes).toEqual({ success: true, defaultOwnerType: "user" });
+    });
+
+    // Temporary Stage 1 migration test - remove in Step 12
+    it("migrations.backfillUsersDefaultOwnerType が未設定のみ 'user' に補完し、他フィールドや updatedAt を変更せず冪等であること", async () => {
+      const t = convexTest(schema, modules);
+      let legacyAccId!: Id<"users">;
+      let familyAccId!: Id<"users">;
+
+      await t.run(async (ctx) => {
+        legacyAccId = await ctx.db.insert("users", {
+          userId: "mig_legacy_uid",
+          email: "legacy-mig@example.com",
+          familyRole: "viewer",
+          createdAt: 10000,
+          updatedAt: 12345,
+        });
+        familyAccId = await ctx.db.insert("users", {
+          userId: "mig_family_uid",
+          email: "family-mig@example.com",
+          familyRole: "admin",
+          defaultOwnerType: "family",
+          createdAt: 20000,
+          updatedAt: 67890,
+        });
+      });
+
+      const beforeInspect = await t.query(
+        internal.migrations.inspectUsersDefaultOwnerType,
+        {},
+      );
+      expect(beforeInspect).toEqual({
+        totalCount: 2,
+        missingCount: 1,
+        userCount: 0,
+        familyCount: 1,
+      });
+
+      const migRes1 = await t.mutation(
+        internal.migrations.backfillUsersDefaultOwnerType,
+        {},
+      );
+      expect(migRes1).toEqual({
+        totalCount: 2,
+        updatedCount: 1,
+        skippedCount: 1,
+      });
+
+      await t.run(async (ctx) => {
+        const legacyDoc = await ctx.db.get(legacyAccId);
+        const familyDoc = await ctx.db.get(familyAccId);
+        expect(legacyDoc?.defaultOwnerType).toBe("user");
+        expect(legacyDoc?.updatedAt).toBe(12345);
+        expect(familyDoc?.defaultOwnerType).toBe("family");
+        expect(familyDoc?.updatedAt).toBe(67890);
+      });
+
+      const migRes2 = await t.mutation(
+        internal.migrations.backfillUsersDefaultOwnerType,
+        {},
+      );
+      expect(migRes2).toEqual({
+        totalCount: 2,
+        updatedCount: 0,
+        skippedCount: 2,
+      });
     });
   });
 });

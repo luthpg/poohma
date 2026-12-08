@@ -28,7 +28,7 @@ export const Route = createFileRoute("/(app)/settings/bulk")({
 function BulkSettingsPage() {
   const router = useRouter();
   const searchParams = Route.useSearch();
-  const { activeAccountId } = useAccount();
+  const { activeAccount, activeAccountId } = useAccount();
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [completedStats, setCompletedStats] = useState<{
     created: number;
@@ -50,6 +50,7 @@ function BulkSettingsPage() {
     reset,
   } = useImportCsvDiff({
     accountId: activeAccountId || undefined,
+    defaultOwnerType: activeAccount?.defaultOwnerType ?? "user",
   });
 
   const handleApplyWithStats = async (selectedIndices: Set<number>) => {
