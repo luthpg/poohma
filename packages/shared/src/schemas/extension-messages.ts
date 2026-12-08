@@ -55,6 +55,7 @@ export type FormGoneMessage = z.infer<typeof FormGoneMessageSchema>;
 export const FillLoginIdMessageSchema = z.object({
   type: z.literal("CONTENT_FILL_LOGIN_ID"),
   loginId: z.string().max(256),
+  recordUrl: z.string().optional(),
 });
 export type FillLoginIdMessage = z.infer<typeof FillLoginIdMessageSchema>;
 

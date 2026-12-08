@@ -1,5 +1,8 @@
 import {
+  isEligibleForIdFill,
   matchRecordUrl,
+  normalizeHostname,
+  rankRecordUrl,
   sortByDomainRank,
 } from "@poohma/shared/utils/url-matcher";
 import {
@@ -737,11 +740,9 @@ export function App() {
     if (
       !recordUrl ||
       !tabInfo.url ||
-      matchRecordUrl(tabInfo.url, recordUrl) !== "exact"
+      !isEligibleForIdFill(matchRecordUrl(tabInfo.url, recordUrl))
     ) {
-      setFillErrorMsg(
-        "現在開いているサイトと異なるため自動入力できません（完全一致のみ許可）",
-      );
+      setFillErrorMsg("現在開いているページには安全のため自動入力できません");
       setTimeout(() => setFillErrorMsg(null), 3500);
       return;
     }
@@ -1041,155 +1042,197 @@ export function App() {
             {/* レコード一覧表示 */}
             {searchedRecords.length > 0 ? (
               <div className="space-y-2.5">
-                {searchedRecords.map((record) => (
-                  <Card
-                    key={record._id}
-                    className="overflow-hidden shadow-border bg-card rounded-md border-0"
-                  >
-                    <CardHeader className="p-3 pb-2 bg-muted/30 border-b border-border/40">
-                      <div className="flex items-center justify-between gap-2">
-                        <CardTitle className="text-xs font-bold truncate text-foreground">
-                          {record.title}
-                        </CardTitle>
-                        {record.url && (
-                          <a
-                            href={record.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
-                            title="Webサイトを開く"
-                          >
-                            <ExternalLink className="h-3 w-3" />
-                          </a>
-                        )}
-                      </div>
-                      {record.tags && record.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1 pt-1">
-                          {record.tags.map((t) => (
-                            <Badge
-                              key={t}
-                              variant="outline"
-                              className="text-[9px] px-1.5 py-0 h-4 border-border text-muted-foreground rounded"
+                {searchedRecords.map((record) => {
+                  const domainRank =
+                    tabInfo?.url && record.url
+                      ? rankRecordUrl(tabInfo.url, record.url)
+                      : null;
+                  const urlMatchType =
+                    tabInfo?.url && record.url
+                      ? matchRecordUrl(tabInfo.url, record.url)
+                      : "none";
+                  const canFillLoginId = isEligibleForIdFill(urlMatchType);
+                  const isRelatedDomainMatch =
+                    domainRank !== null &&
+                    (domainRank.tier === 2 || domainRank.tier === 3);
+                  const recordHost = normalizeHostname(record.url);
+
+                  return (
+                    <Card
+                      key={record._id}
+                      className="overflow-hidden shadow-border bg-card rounded-md border-0"
+                    >
+                      <CardHeader className="p-3 pb-2 bg-muted/30 border-b border-border/40">
+                        <div className="flex items-center justify-between gap-2">
+                          <CardTitle className="text-xs font-bold truncate text-foreground">
+                            {record.title}
+                          </CardTitle>
+                          {record.url && (
+                            <a
+                              href={record.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                              title="Webサイトを開く"
                             >
-                              {t}
-                            </Badge>
-                          ))}
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
                         </div>
-                      )}
-                    </CardHeader>
-                    <CardContent className="p-2.5 space-y-2">
-                      {record.credentials && record.credentials.length > 0 ? (
-                        record.credentials.map((cred) => (
-                          <div
-                            key={cred._id}
-                            className="rounded-md border border-border/60 p-2 space-y-1.5 bg-background/50 shadow-xs"
-                          >
-                            {cred.label && (
-                              <div className="text-[10px] font-medium text-muted-foreground">
-                                {cred.label}
-                              </div>
+                        {(isRelatedDomainMatch || recordHost) && (
+                          <div className="flex items-center gap-1.5 min-w-0 pt-0.5">
+                            {isRelatedDomainMatch && (
+                              <Badge
+                                variant="outline"
+                                className="text-[9px] px-1.5 py-0 h-4 border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400 rounded shrink-0"
+                              >
+                                関連ドメイン
+                              </Badge>
                             )}
-
-                            {/* ログインID行（Web互換 CopyButton ＋ 入力支援ボタン） */}
-                            {cred.loginId && (
-                              <div className="flex items-center justify-between text-xs gap-1.5">
-                                <span className="text-[10px] text-muted-foreground shrink-0 w-8">
-                                  ID
-                                </span>
-                                <span className="font-mono text-xs text-foreground truncate flex-1 select-all">
-                                  {cred.loginId}
-                                </span>
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => {
-                                      if (cred.loginId) {
-                                        handleFillLoginId(
-                                          cred.loginId,
-                                          record.url,
-                                        );
-                                      }
-                                    }}
-                                    title="ページに入力"
-                                    className="h-7 px-2 text-[11px] text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 font-medium"
-                                  >
-                                    {filledLoginId === cred.loginId ? (
-                                      <>
-                                        <Check className="mr-1 h-3 w-3 text-emerald-500" />
-                                        入力済
-                                      </>
-                                    ) : (
-                                      <>
-                                        <PencilSparkles className="mr-1 h-3 w-3" />
-                                        入力
-                                      </>
-                                    )}
-                                  </Button>
-                                  <CopyButton
-                                    text={cred.loginId}
-                                    label="ログインID"
-                                  />
-                                </div>
-                              </div>
-                            )}
-
-                            {/* パスワードヒント行（Web互換伏字 ＋ トグル ＋ CopyButton） */}
-                            {cred.passwordHint && (
-                              <div className="flex items-center justify-between text-xs pt-1.5 border-t border-border/40 gap-1.5">
-                                <span className="text-[10px] text-muted-foreground shrink-0 w-8">
-                                  ヒント
-                                </span>
-                                <span className="font-mono text-xs text-foreground truncate flex-1 select-all">
-                                  {visibleHints[cred._id]
-                                    ? decryptedHints[cred._id] || "..."
-                                    : "••••••••"}
-                                </span>
-                                <div className="flex items-center gap-1 shrink-0">
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() =>
-                                      toggleHintVisibility(cred, record._id)
-                                    }
-                                    title={
-                                      visibleHints[cred._id] ? "隠す" : "表示"
-                                    }
-                                    className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground font-medium"
-                                  >
-                                    {visibleHints[cred._id] ? (
-                                      <>
-                                        <EyeOff className="mr-1 h-3 w-3" />
-                                        隠す
-                                      </>
-                                    ) : (
-                                      <>
-                                        <Eye className="mr-1 h-3 w-3" />
-                                        表示
-                                      </>
-                                    )}
-                                  </Button>
-                                  <CopyButton
-                                    text={
-                                      visibleHints[cred._id]
-                                        ? (decryptedHints[cred._id] ?? "")
-                                        : ""
-                                    }
-                                    label="パスワードヒント"
-                                  />
-                                </div>
-                              </div>
+                            {recordHost && (
+                              <span className="text-[10px] text-muted-foreground truncate font-mono">
+                                {recordHost}
+                              </span>
                             )}
                           </div>
-                        ))
-                      ) : (
-                        <p className="text-[10px] text-muted-foreground">
-                          アカウント情報が未登録です
-                        </p>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
+                        )}
+                        {record.tags && record.tags.length > 0 && (
+                          <div className="flex flex-wrap gap-1 pt-1">
+                            {record.tags.map((t) => (
+                              <Badge
+                                key={t}
+                                variant="outline"
+                                className="text-[9px] px-1.5 py-0 h-4 border-border text-muted-foreground rounded"
+                              >
+                                {t}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </CardHeader>
+                      <CardContent className="p-2.5 space-y-2">
+                        {record.credentials && record.credentials.length > 0 ? (
+                          record.credentials.map((cred) => (
+                            <div
+                              key={cred._id}
+                              className="rounded-md border border-border/60 p-2 space-y-1.5 bg-background/50 shadow-xs"
+                            >
+                              {cred.label && (
+                                <div className="text-[10px] font-medium text-muted-foreground">
+                                  {cred.label}
+                                </div>
+                              )}
+
+                              {/* ログインID行（Web互換 CopyButton ＋ 入力支援ボタン） */}
+                              {cred.loginId && (
+                                <div className="flex items-center justify-between text-xs gap-1.5">
+                                  <span className="text-[10px] text-muted-foreground shrink-0 w-8">
+                                    ID
+                                  </span>
+                                  <span className="font-mono text-xs text-foreground truncate flex-1 select-all">
+                                    {cred.loginId}
+                                  </span>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <span
+                                      title={
+                                        canFillLoginId
+                                          ? "ページに入力"
+                                          : "現在開いているページには安全のため自動入力できません（コピーをご利用ください）"
+                                      }
+                                      className="inline-flex"
+                                    >
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        disabled={!canFillLoginId}
+                                        onClick={() => {
+                                          if (cred.loginId) {
+                                            handleFillLoginId(
+                                              cred.loginId,
+                                              record.url,
+                                            );
+                                          }
+                                        }}
+                                        className="h-7 px-2 text-[11px] text-orange-600 dark:text-orange-400 hover:bg-orange-500/10 font-medium disabled:opacity-40"
+                                      >
+                                        {filledLoginId === cred.loginId ? (
+                                          <>
+                                            <Check className="mr-1 h-3 w-3 text-emerald-500" />
+                                            入力済
+                                          </>
+                                        ) : (
+                                          <>
+                                            <PencilSparkles className="mr-1 h-3 w-3" />
+                                            入力
+                                          </>
+                                        )}
+                                      </Button>
+                                    </span>
+                                    <CopyButton
+                                      text={cred.loginId}
+                                      label="ログインID"
+                                    />
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* パスワードヒント行（Web互換伏字 ＋ トグル ＋ CopyButton） */}
+                              {cred.passwordHint && (
+                                <div className="flex items-center justify-between text-xs pt-1.5 border-t border-border/40 gap-1.5">
+                                  <span className="text-[10px] text-muted-foreground shrink-0 w-8">
+                                    ヒント
+                                  </span>
+                                  <span className="font-mono text-xs text-foreground truncate flex-1 select-all">
+                                    {visibleHints[cred._id]
+                                      ? decryptedHints[cred._id] || "..."
+                                      : "••••••••"}
+                                  </span>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() =>
+                                        toggleHintVisibility(cred, record._id)
+                                      }
+                                      title={
+                                        visibleHints[cred._id] ? "隠す" : "表示"
+                                      }
+                                      className="h-7 px-2 text-[11px] text-muted-foreground hover:text-foreground font-medium"
+                                    >
+                                      {visibleHints[cred._id] ? (
+                                        <>
+                                          <EyeOff className="mr-1 h-3 w-3" />
+                                          隠す
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Eye className="mr-1 h-3 w-3" />
+                                          表示
+                                        </>
+                                      )}
+                                    </Button>
+                                    <CopyButton
+                                      text={
+                                        visibleHints[cred._id]
+                                          ? (decryptedHints[cred._id] ?? "")
+                                          : ""
+                                      }
+                                      label="パスワードヒント"
+                                    />
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-[10px] text-muted-foreground">
+                            アカウント情報が未登録です
+                          </p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
               </div>
             ) : (
               /* 一致レコードなし */
