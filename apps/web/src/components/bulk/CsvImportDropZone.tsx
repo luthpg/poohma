@@ -9,6 +9,7 @@ import { useRef, useState } from "react";
 import { JpText } from "@/components/JpText";
 
 interface CsvImportDropZoneProps {
+  isReady?: boolean;
   isAnalyzing: boolean;
   progress: { stage: string; current: number; total: number };
   onFileSelected: (file: File) => void;
@@ -16,6 +17,7 @@ interface CsvImportDropZoneProps {
 }
 
 export function CsvImportDropZone({
+  isReady = true,
   isAnalyzing,
   progress,
   onFileSelected,
@@ -23,11 +25,12 @@ export function CsvImportDropZone({
 }: CsvImportDropZoneProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const isBusy = isAnalyzing || !isReady;
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isAnalyzing) {
+    if (!isBusy) {
       setIsDragging(true);
     }
   };
@@ -42,7 +45,7 @@ export function CsvImportDropZone({
     e.preventDefault();
     e.stopPropagation();
     setIsDragging(false);
-    if (isAnalyzing) return;
+    if (isBusy) return;
 
     const files = e.dataTransfer.files;
     if (files && files.length > 0) {
@@ -71,16 +74,18 @@ export function CsvImportDropZone({
 
   return (
     <div className="space-y-3">
-      {/* 隠しファイルインプット */}
-      <input
-        ref={fileInputRef}
-        id="csv-bulk-file-input"
-        type="file"
-        accept=".csv,text/csv"
-        className="hidden"
-        data-testid="csv-bulk-file-input"
-        onChange={handleFileChange}
-      />
+      {/* 隠しファイルインプット（Convex認証・アカウント初期化完了後のみマウント） */}
+      {isReady && (
+        <input
+          ref={fileInputRef}
+          id="csv-bulk-file-input"
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          data-testid="csv-bulk-file-input"
+          onChange={handleFileChange}
+        />
+      )}
 
       <div className="flex justify-end">
         <button
@@ -95,7 +100,7 @@ export function CsvImportDropZone({
 
       {/* ドロップゾーン（ネイティブ label によりクリックでファイル選択が自動起動） */}
       <label
-        htmlFor="csv-bulk-file-input"
+        htmlFor={isReady ? "csv-bulk-file-input" : undefined}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
@@ -103,7 +108,7 @@ export function CsvImportDropZone({
           isDragging
             ? "border-orange-500 bg-orange-500/10 scale-[1.01]"
             : "border-border/80 hover:border-orange-500/60 hover:bg-muted/40 bg-card"
-        } ${isAnalyzing ? "opacity-75 pointer-events-none" : ""}`}
+        } ${isBusy ? "opacity-75 pointer-events-none" : ""}`}
       >
         {isAnalyzing ? (
           <div className="flex flex-col items-center gap-3 py-4">
@@ -117,6 +122,15 @@ export function CsvImportDropZone({
                   {progress.current} / {progress.total} 件処理中
                 </p>
               )}
+            </div>
+          </div>
+        ) : !isReady ? (
+          <div className="flex flex-col items-center gap-3 py-4">
+            <Loader2 className="h-10 w-10 animate-spin text-orange-500" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-foreground">
+                データを準備中...
+              </p>
             </div>
           </div>
         ) : (

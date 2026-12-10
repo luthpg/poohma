@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useConvexAuth } from "convex/react";
 import { CheckCircle2, Database, HelpCircle, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -28,7 +29,16 @@ export const Route = createFileRoute("/(app)/settings/bulk")({
 function BulkSettingsPage() {
   const router = useRouter();
   const searchParams = Route.useSearch();
-  const { activeAccountId } = useAccount();
+  const {
+    isAuthenticated: isConvexAuthenticated,
+    isLoading: isConvexAuthLoading,
+  } = useConvexAuth();
+  const { activeAccount, isLoading: isAccountLoading } = useAccount();
+  const isReady =
+    !isConvexAuthLoading &&
+    isConvexAuthenticated &&
+    !isAccountLoading &&
+    activeAccount != null;
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [completedStats, setCompletedStats] = useState<{
     created: number;
@@ -49,7 +59,7 @@ function BulkSettingsPage() {
     applyDiff,
     reset,
   } = useImportCsvDiff({
-    accountId: activeAccountId || undefined,
+    accountId: activeAccount?._id,
   });
 
   const handleApplyWithStats = async (selectedIndices: Set<number>) => {
@@ -171,7 +181,7 @@ function BulkSettingsPage() {
             <h2 className="text-sm font-semibold text-muted-foreground tracking-wider">
               1. ファイルへの書き出し（ダウンロード）
             </h2>
-            <CsvExportSection initialFilters={searchParams} />
+            <CsvExportSection initialFilters={searchParams} isReady={isReady} />
           </section>
 
           {/* 2. インポートセクション */}
@@ -180,6 +190,7 @@ function BulkSettingsPage() {
               2. ファイルの取り込み（まとめて登録・更新）
             </h2>
             <CsvImportDropZone
+              isReady={isReady}
               isAnalyzing={isAnalyzing}
               progress={progress}
               onFileSelected={handleFileSelect}

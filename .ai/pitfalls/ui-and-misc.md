@@ -419,3 +419,23 @@ UI 実装、外部 API 連携、環境変数、モノレポ設定における落
   - `apps/extension/entrypoints/content.ts`
   - `apps/extension/lib/url.ts`
   - `apps/extension/tests/form-detection.spec.ts`
+
+---
+
+### 拡張機能 URL 照合における非対称スキーム安全性と PSL 境界内サブドメイン ID 入力設計
+
+- **問題 (Problem)**:
+  - 一覧・バッジ抽出（`rankRecordUrl`）では `www.` 吸収や同一 eTLD+1 のサブドメイン一致が効いているにもかかわらず、ログイン ID 自動入力判定（`matchRecordUrl` / `isEligibleForIdFill`）が生の `url.origin` 完全一致（`"exact"` のみ）に制限されていると、`https://www.example.com` ⇔ `https://example.com` や `https://google.com` ⇔ `https://accounts.google.com` のような定番ログイン導線で「候補は出るのに『入力』ボタンが拒否される」UX 破綻が生じる。
+  - また、スキーム比較を単純な `pageProto !== recordProto` とすると、旧登録の `http://example.com` が HSTS 後の `https://example.com` サイトで 0 件になる一方、逆に `https://` 登録を `http://` サイトへ許可すると SSL Stripping / MITM による平文通信への ID 漏洩リスクが生じる。
+  - さらに、ドメイン名の一部一致を安易に eTLD+1 外（別 TLD や部分文字列一致）へ広げると、攻撃者が取得した類似ドメインへ拡張機能が反応してしまい、家族・シニア層のフィッシング誤認を招く。
+- **正しいアプローチ (Correct Pattern)**:
+  1. **非対称スキーム互換判定（`isCompatibleProtocol`）**: 同一スキームおよび **保存 `http:` → 閲覧 `https:` のセキュア昇格のみ許可** し、逆の **保存 `https:` → 閲覧 `http:` ダウングレードは厳格遮断** する。
+  2. **正規化統一と PSL 境界内の自動入力許可**: `matchRecordUrl` で先頭 `www.` を吸収したホスト一致かつポート一致（標準ポート空文字含む）を `"exact"`、同一 eTLD+1（`tldts` の `allowPrivateDomains: true` で共有ホスティングの別テナントを分離済み）を `"related"` とし、Zero DOM Pollution（ユーザー明示押下・ログイン ID のみ入力）の前提のもと `isEligibleForIdFill` で `"exact"` と `"related"` を許可する。
+  3. **UI の透明性と誤操作防止**: Side Panel で Tier 2 / Tier 3 一致時は「関連ドメイン」バッジと登録ホスト名を表示し、閲覧中サイトと非互換（`none`）なカードでは「入力」ボタンを `disabled` にして押下前に入力不可を伝える。
+  4. **eTLD+1 外のあいまい一致・安易な複数 URL 導入の見送り判断**: eTLD+1 を跨ぐ自動一致は所有権境界を破るため採用しない。また、1 レコード複数 URL 対応は DB・Web UI・CSV・下書き全体への波及とパスワード使い回し助長懸念があるため、同一ドメイン系サブドメインの課題解消にはまず拡張機能の照合適正化で対応する（KISS 原則）。
+- **関連実装 (Related Code References)**:
+  - `packages/shared/src/utils/url-matcher.ts`
+  - `packages/shared/tests/url-matcher.spec.ts`
+  - `apps/extension/entrypoints/sidepanel/App.tsx`
+  - `apps/extension/entrypoints/content.ts`
+  - `apps/extension/tests/url-matching.spec.ts`

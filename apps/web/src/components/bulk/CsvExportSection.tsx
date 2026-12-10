@@ -16,9 +16,13 @@ import { type CsvExportOptions, useExportCsv } from "@/hooks/useExportCsv";
 
 interface CsvExportSectionProps {
   initialFilters?: CsvExportOptions;
+  isReady?: boolean;
 }
 
-export function CsvExportSection({ initialFilters }: CsvExportSectionProps) {
+export function CsvExportSection({
+  initialFilters,
+  isReady = true,
+}: CsvExportSectionProps) {
   const { handleExport, isExporting } = useExportCsv();
 
   const [scope, setScope] = useState<"all" | "personal" | "shared">(
@@ -97,7 +101,7 @@ export function CsvExportSection({ initialFilters }: CsvExportSectionProps) {
           <Button
             type="button"
             onClick={onDownload}
-            disabled={isExporting}
+            disabled={isExporting || !isReady}
             className="bg-foreground text-background hover:bg-foreground/90 font-semibold text-xs px-5 h-9 shrink-0 gap-2 cursor-pointer shadow"
           >
             {isExporting ? (
