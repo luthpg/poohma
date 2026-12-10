@@ -185,3 +185,14 @@ Playwright E2E テストおよびフロントエンド遷移における落と�
   - `pnpm-workspace.yaml` の `overrides` に `"@opentelemetry/api": "^1.10.0"` を明示し、全パッケージで単一バージョンに統一する。キャレット（`^`）指定にしておけばマイナー更新時も自動追従してメンテフリーとなる。
   - ブラウザコマンド定義ファイル（`cdp-authenticator.ts` 等）では、Playwright Provider の型拡張を確実に読み込ませるため `import type {} from "@vitest/browser-playwright";` を明示する。
   - なお、Windows の Sandbox モード下では、Vitest Browser Mode / Storybook のローカルサーバーへの Playwright からの接続が `net::ERR_NETWORK_ACCESS_DENIED` となるため、ブラウザ結合テストはサンドボックス外（BypassSandbox）で実行する。
+
+---
+
+### フルリロード直後の Convex WebSocket 認証完了前レースコンディション（命令的 `convex.query` の空振り）
+
+- **問題**: `/settings/bulk` のような画面へ `page.goto`（フルリロード）で直接遷移した直後に CSV ファイル投入等のユーザー操作を実行すると、エラーログも出ずに初期画面のまま処理が空振りし、後続のパスコードダイアログやプレビュー表示が 30 秒タイムアウトする。
+- **原因**:
+  1. 認証ガード（`apps/web/src/routes/(app)/route.tsx`）は Firebase Auth（IndexedDB からのローカル復元：約 100ms）のみを待機して子ルートを描画するため、Convex WebSocket の認証ハンドシェイク（`useConvexAuth().isAuthenticated`：Staging 環境で約 800ms）が完了する前にドロップゾーン等の UI がマウントされる。
+  2. リアクティブな `useQuery(..., isConvexAuthenticated ? {} : "skip")` と異なり、命令的ワンショットクエリ（`useConvex().query(...)`）は認証完了を待たずに即座にリクエストを送るため、バックエンド側で `Unauthenticated` 例外となり、`catch` 節で握られて初期状態に戻ってしまう。
+- **回避法**:
+  - 命令的 Convex クエリ・ミューテーションの起点となる UI（`apps/web/src/routes/(app)/settings/bulk.tsx` 等）では、`useConvexAuth()`（`!isLoading && isAuthenticated`）と `useAccount()`（`!isLoading && activeAccount != null`）が揃う単一の準備完了状態（`isReady`）を定義し、準備完了まで入力 UI（`<input data-testid="csv-bulk-file-input">` やダウンロードボタン）を非活性・未マウント（準備中表示）に保つ。

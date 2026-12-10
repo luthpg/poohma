@@ -1,4 +1,7 @@
-import { matchRecordUrl } from "@poohma/shared/utils/url-matcher";
+import {
+  isEligibleForIdFill,
+  matchRecordUrl,
+} from "@poohma/shared/utils/url-matcher";
 import { extractLoginIdFromForm, findLoginIdInput } from "@/lib/form-detection";
 import type { MatchedRecord } from "@/lib/messaging";
 import {
@@ -611,8 +614,10 @@ export default defineContentScript({
     chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       if (message?.type === "CONTENT_FILL_LOGIN_ID" && message.loginId) {
         if (
-          message.recordUrl &&
-          matchRecordUrl(window.location.href, message.recordUrl) !== "exact"
+          !message.recordUrl ||
+          !isEligibleForIdFill(
+            matchRecordUrl(window.location.href, message.recordUrl),
+          )
         ) {
           sendResponse({ success: false, reason: "Target page changed" });
           return false;

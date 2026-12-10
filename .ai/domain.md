@@ -451,6 +451,7 @@ flowchart TD
 - **nonce バインディング**: 拡張機能が生成した `nonce` と同期コードをペアで検証することで、第三者画面からの不正な連携リクエストを遮断。
 - **Custom Token の即時破棄と長期セッション維持**: Background で `customToken` を Firebase Auth REST API で引き換えた後、`customToken` は一切ストレージに保存せず即座に破棄する。Web 側と同じく `refreshToken` のみを Single Source of Truth として `chrome.storage.local` に保持し、ID トークン失効時は `refreshToken` を用いて自動更新することで長期セッションを維持する。
 - **家族暗号メタデータのバックグラウンド自動同期 (`SYNC_SESSION_STATE`)**: 家族のパスコード変更や暗号メタデータ更新が発生した場合、拡張機能側で古い暗号メタデータを保持したままだとアンロックに失敗し続ける。そのため、拡張機能はアンロック時・状態リフレッシュ時・レコード取得時に `SYNC_SESSION_STATE` メッセージ（`SyncSessionStateMessageSchema`）経由で Convex `extensionAuth.getSessionState` を呼び出し、最新の `family` 暗号メタデータをバックグラウンドで自動同期する。ストレージ上の暗号メタデータ更新（`changes.family`）を検知した場合は直ちにインメモリ鍵を破棄して再ロックし、安全な再アンロックを促す。
+- **ドメイン照合とログインID安全入力補助 (`CONTENT_FILL_LOGIN_ID`)**: 候補抽出（`rankRecordUrl` / `sortByDomainRank`）およびログインID入力補助検証（`matchRecordUrl` / `isEligibleForIdFill`、`FillLoginIdMessageSchema` の `recordUrl` による Content Script 側再検証）は、`isCompatibleProtocol`（同一スキームおよび保存 `http:` → 閲覧 `https:` のセキュア昇格のみ許可、逆のダウングレードは遮断）と `tldts`（`allowPrivateDomains: true`）による同一登録可能ドメイン（eTLD+1）境界を Single Source of Truth として共有する。先頭 `www.` の有無を吸収した正規化ホスト一致（`"exact"`）および同一 eTLD+1 内の関連サブドメイン一致（`"related"`、ポート一致必須）を許可し、別ドメイン・PSL Private Domain 越境・ポート不一致・HTTPS 降格は `"none"` として遮断する。
 
 ---
 
