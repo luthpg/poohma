@@ -63,7 +63,7 @@ description: Update dependencies across PoohMa monorepo packages iteratively (on
 #### 例: `apps/web` の場合（playwright と vitest 関連を保護）
 
 ```bash
-pnpm --filter @poohma/web update --latest "!@playwright/test" "!vitest" "!@vitest/*"
+pnpm --filter @poohma/web update --latest "!playwright" "!@playwright/test" "!vitest" "!@vitest/*"
 ```
 
 #### 例: 保護パッケージが存在しない通常パッケージの場合
