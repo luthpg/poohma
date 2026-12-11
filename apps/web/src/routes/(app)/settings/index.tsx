@@ -25,7 +25,7 @@ import {
   Tag,
   Users,
 } from "lucide-react";
-import { type SubmitEvent, useEffect, useState } from "react";
+import { type SubmitEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { SubHeader } from "@/components/common/SubHeader";
 import { usePasscode } from "@/components/PasscodeProvider";
@@ -129,6 +129,8 @@ function SettingsComponent() {
   );
   const [isUpdatingDefaultOwnerType, setIsUpdatingDefaultOwnerType] =
     useState(false);
+  const activeAccountIdRef = useRef(activeAccountId);
+  activeAccountIdRef.current = activeAccountId;
 
   useEffect(() => {
     setDefaultOwnerType(
@@ -138,18 +140,21 @@ function SettingsComponent() {
 
   const handleUpdateDefaultOwnerType = async (nextValue: "user" | "family") => {
     if (isUpdatingDefaultOwnerType || nextValue === defaultOwnerType) return;
+    const targetAccountId = activeAccountId;
     const previousValue = defaultOwnerType;
     setIsUpdatingDefaultOwnerType(true);
     setDefaultOwnerType(nextValue);
     try {
       await updateDefaultOwnerTypeMutation({
-        accountId: activeAccountId || undefined,
+        accountId: targetAccountId || undefined,
         defaultOwnerType: nextValue,
       });
       await queryClient.invalidateQueries({ queryKey: ["authUser"] });
       toast.success("デフォルト共有設定を更新しました");
     } catch (_error) {
-      setDefaultOwnerType(previousValue);
+      if (activeAccountIdRef.current === targetAccountId) {
+        setDefaultOwnerType(previousValue);
+      }
       toast.error("デフォルト共有設定の更新に失敗しました");
     } finally {
       setIsUpdatingDefaultOwnerType(false);
