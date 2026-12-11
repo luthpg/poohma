@@ -46,7 +46,7 @@ poohma/
 | `packages/backend`         | Convex BaaS バックエンド（スキーマ、関数、RLS、admin API、Preview 構築、Local Convex Docker 実行）                                                            | Convex, convex-helpers, convex-test, Docker, TypeScript                               |
 | `packages/shared`          | 共通バリデーションスキーマ、microCMS 自動生成スキーマ型（`@poohma/shared/microcms`）、URL検証（SSRF対策）、メール定義                                         | Zod, microcms-typegen, React Email, ipaddr.js, TypeScript                             |
 | `packages/knowledge-tools` | AI開発支援、Doc-Sync、参照整合性検証ツール                                                                                                                    | TypeScript, simple-git                                                                |
-| `workers/backup`           | Convex Cloud からの定期データエクスポートおよび Cloudflare R2 へのアーカイブ保存                                                                              | Cloudflare Workers, Cloudflare R2, Wrangler, Fetch                                    |
+| `workers/backup`           | Convex Cloud からの定期データエクスポートおよび Cloudflare R2 へのアーカイブ保存                                                                              | Cloudflare Workers, Cloudflare R2, Cloudflare CLI (cf), Vite, Fetch                   |
 
 ---
 
@@ -179,16 +179,17 @@ flowchart TD
 
 ## 5. 主要な Source of Truth
 
-| 領域                            | Source of Truth                                                         |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| DB スキーマ・インデックス       | `packages/backend/convex/schema.ts`                                     |
-| Convex 認証・認可基盤           | `packages/backend/convex/customBuilders.ts`                             |
-| レコード単位アクセス制御 (RLS)  | `packages/backend/convex/rls.ts`                                        |
-| E2EE 暗号化・鍵導出アルゴリズム | `packages/crypto/src/index.ts`                                          |
-| 脅威モデル・セキュリティ境界    | `.docs/security/threat-model.md`                                        |
-| 人間向け正規仕様・詳細設計      | `.docs/requirements.md`, `.docs/code-design.md`                         |
-| E2E テスト・自動テスト戦略      | `.docs/code-design.md`, `.ai/testing.md`                                |
-| microCMS コンテンツスキーマ型   | `packages/shared/src/types/microcms.d.ts` (`microcms-typegen` 自動生成) |
+| 領域                            | Source of Truth                                                                                                                                                |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DB スキーマ・インデックス       | `packages/backend/convex/schema.ts`                                                                                                                            |
+| Convex 認証・認可基盤           | `packages/backend/convex/customBuilders.ts`                                                                                                                    |
+| レコード単位アクセス制御 (RLS)  | `packages/backend/convex/rls.ts`                                                                                                                               |
+| E2EE 暗号化・鍵導出アルゴリズム | `packages/crypto/src/index.ts`                                                                                                                                 |
+| 脅威モデル・セキュリティ境界    | `.docs/security/threat-model.md`                                                                                                                               |
+| 人間向け正規仕様・詳細設計      | `.docs/requirements.md`, `.docs/code-design.md`                                                                                                                |
+| E2E テスト・自動テスト戦略      | `.docs/code-design.md`, `.ai/testing.md`                                                                                                                       |
+| microCMS コンテンツスキーマ型   | `packages/shared/src/types/microcms.d.ts` (`microcms-typegen` 自動生成)                                                                                        |
+| Cloudflare Workers 設定・型定義 | `apps/admin/cloudflare.config.ts`, `workers/backup/cloudflare.config.ts`（`cf workers types` で `.cloudflare/types/index.d.ts` を自動生成・`.gitignore` 対象） |
 
 ---
 
@@ -208,3 +209,6 @@ flowchart TD
   - `apps/web/src/services/auth.functions.ts`, `firebase-admin.server.ts`, `useConvexFirebaseAuth.ts`, `AccountProvider.tsx`
 - **microCMS スキーマ変更時**:
   - 管理画面で API スキーマを変更した際は、`pnpm run typegen:cms` を実行して `packages/shared/src/types/microcms.d.ts` を再生成し、`pnpm run check:cms` で整合性を検証する（自動生成ファイルは Biome フォーマット対象外とする）
+- **Cloudflare Workers 設定（`cloudflare.config.ts`）変更時**:
+  - `apps/admin/cloudflare.config.ts` または `workers/backup/cloudflare.config.ts` を変更した際は、`pnpm run typegen:cf`（各パッケージの `cf workers types`）で `.cloudflare/types/index.d.ts` を再生成する
+  - `.cloudflare/` は `.gitignore` 対象であり Git 管理しないため、CI およびローカルの `pnpm typecheck` / `pnpm build` 実行時は `turbo.json` の `dependsOn: ["typegen", ...]` により自動で先行生成される

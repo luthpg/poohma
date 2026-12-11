@@ -1474,9 +1474,9 @@ convex/crons.ts に登録されている定期ジョブ一覧:
 
 ### バックアップ環境（Cloudflare Workers Secret: workers/backup）
 
-| 変数名              | 説明                                                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `CONVEX_DEPLOY_KEY` | Convex Deploy Key（`prod:...` 形式）。Cloudflare Secrets で暗号化保存（`wrangler secret put CONVEX_DEPLOY_KEY`）。 |
+| 変数名              | 説明                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `CONVEX_DEPLOY_KEY` | Convex Deploy Key（`prod:...` 形式）。Cloudflare Secrets で暗号化保存（`cf workers secrets update CONVEX_DEPLOY_KEY`）。 |
 
 ## 16. デプロイ構成
 
@@ -1500,7 +1500,7 @@ convex/crons.ts に登録されている定期ジョブ一覧:
 - **ブラウザテスト** ：@vitest/browser-playwright によるブラウザ実行モードのテスト。
 - **コンポーネントカタログ** ：Storybook（Storybook Test Runner + axe-core による `a11y: { test: "error" }` 自動検証、テーマ切替アドオン等を含む）。
 - **静的解析／フォーマット** ：Biome（ `check` / `check:ci` スクリプト）。
-- **型チェック** ： `tsc --noEmit` 、および `microcms-typegen check`（ `check:cms` スクリプトによる microCMS 管理画面スキーマと `packages/shared/src/types/microcms.d.ts` の整合性検証）。
+- **型チェック** ： `tsc --noEmit` 、および `microcms-typegen check`（ `check:cms` スクリプトによる microCMS 管理画面スキーマと `packages/shared/src/types/microcms.d.ts` の整合性検証）。Cloudflare Workers パッケージ（`@poohma/admin`, `@poohma/backup`）の環境型定義（`.cloudflare/types/index.d.ts`）は `.gitignore` 対象とし、`turbo.json` の `typegen` タスク（`cf workers types`）を `typecheck` / `build` の先行依存として定義することで、CI およびローカルのクリーン環境でも自動生成される。
 
 ## 18. 今後の課題（技術的観点）
 

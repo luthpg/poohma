@@ -38,6 +38,7 @@
     "convex:deploy": "pnpm server exec convex deploy",
     "convex:deploy:dry-run": "pnpm server exec convex deploy --dry-run",
     "demo:export": "pnpm server demo:export",
+    "typegen:cf": "turbo run typegen",
     "typegen:cms": "pnpm shared typegen:cms",
     "check:cms": "pnpm shared check:cms",
     "preview": "pnpm web preview:browser",
