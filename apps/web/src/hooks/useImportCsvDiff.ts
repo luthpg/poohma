@@ -3,7 +3,7 @@ import type { Id } from "@poohma/backend/dataModel";
 import { MAX_CREDENTIALS_PER_RECORD } from "@poohma/shared/schemas";
 import { useConvex, useMutation } from "convex/react";
 import type { FunctionArgs } from "convex/server";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import { usePasscode } from "@/components/PasscodeProvider";
 import { processInChunks } from "@/utils/chunk-processor";
@@ -46,11 +46,12 @@ export interface UseImportCsvDiffOptions {
 export function resolveCreateOwnerType(
   rawOwnerType: string | undefined,
   defaultOwnerType: "user" | "family" = "user",
-): "user" | "family" {
+): "user" | "family" | null {
   const normalized = (rawOwnerType || "").trim().toLowerCase();
+  if (normalized === "") return defaultOwnerType;
   if (normalized === "family") return "family";
   if (normalized === "user") return "user";
-  return defaultOwnerType;
+  return null;
 }
 
 const IMPORT_TOAST_ID = "csv-import-progress";
@@ -59,6 +60,12 @@ const APPLY_TOAST_ID = "csv-apply-progress";
 export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
   const accountId = options?.accountId;
   const defaultOwnerType = options?.defaultOwnerType ?? "user";
+  const currentContextRef = useRef({ accountId, defaultOwnerType });
+  currentContextRef.current = { accountId, defaultOwnerType };
+  const analyzedContextRef = useRef<{
+    accountId?: Id<"users">;
+    defaultOwnerType: "user" | "family";
+  } | null>(null);
   const convex = useConvex();
   const applyImportDiffMutation = useMutation(api.records.applyImportDiff);
   const { masterKey, requireUnlock, encryptHint } = usePasscode();
@@ -78,6 +85,7 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const reset = useCallback(() => {
+    analyzedContextRef.current = null;
     setDiffItems([]);
     setIsAnalyzing(false);
     setIsApplying(false);
@@ -87,6 +95,8 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
 
   const handleFileSelect = useCallback(
     async (file: File) => {
+      const analysisContext = { accountId, defaultOwnerType };
+      analyzedContextRef.current = null;
       setIsAnalyzing(true);
       setProgress({ stage: "CSVをパース中...", current: 0, total: 0 });
       toast.loading("CSVファイルを解析中...", { id: IMPORT_TOAST_ID });
@@ -283,6 +293,18 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
               row.OwnerType,
               defaultOwnerType,
             );
+            if (resolvedOwnerType === null) {
+              preliminaryItems.push({
+                index,
+                csvRow,
+                action: "ERROR",
+                title: title || "(無題)",
+                changedFields: [],
+                changes: [],
+                errorReason: `OwnerType には user または family（未指定時は空欄）を指定してください（入力値: "${(row.OwnerType || "").trim()}"）`,
+              });
+              continue;
+            }
             const isFamily = resolvedOwnerType === "family";
             const warnings = isFamily ? checkAdminWarnings(row.Admins) : [];
             preliminaryItems.push({
@@ -679,10 +701,9 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
                 .split(",")
                 .map((a) => a.trim().toLowerCase())
                 .filter(Boolean);
-              const ownerType = resolveCreateOwnerType(
-                row.OwnerType,
-                defaultOwnerType,
-              );
+              const ownerType =
+                resolveCreateOwnerType(row.OwnerType, defaultOwnerType) ??
+                defaultOwnerType;
               const isArchivedStr = (row.IsArchived || "").trim().toLowerCase();
               const isArchived = isArchivedStr === "true";
 
@@ -820,6 +841,20 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
           },
         );
 
+        if (
+          currentContextRef.current.accountId !== analysisContext.accountId ||
+          currentContextRef.current.defaultOwnerType !==
+            analysisContext.defaultOwnerType
+        ) {
+          reset();
+          toast.error(
+            "解析中にアカウントまたはデフォルト共有設定が変更されました。CSVファイルを再度読み込んでください。",
+            { id: IMPORT_TOAST_ID },
+          );
+          return;
+        }
+
+        analyzedContextRef.current = analysisContext;
         toast.dismiss(IMPORT_TOAST_ID);
         setDiffItems(finalItems);
         setIsPreviewOpen(true);
@@ -841,6 +876,7 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
       encryptHint,
       accountId,
       defaultOwnerType,
+      reset,
     ],
   );
 
@@ -848,6 +884,20 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
     async (
       selectedIndices: Set<number>,
     ): Promise<{ createdCount: number; updatedCount: number } | null> => {
+      const analyzedContext = analyzedContextRef.current;
+      if (
+        !analyzedContext ||
+        analyzedContext.accountId !== currentContextRef.current.accountId ||
+        analyzedContext.defaultOwnerType !==
+          currentContextRef.current.defaultOwnerType
+      ) {
+        toast.error(
+          "アカウントまたはデフォルト共有設定が変更されたため、反映を中断しました。CSVファイルを再度読み込んでください。",
+          { id: APPLY_TOAST_ID },
+        );
+        return null;
+      }
+
       setIsApplying(true);
       toast.loading("変更内容をデータベースに反映中...", {
         id: APPLY_TOAST_ID,

@@ -131,8 +131,10 @@ function SettingsComponent() {
     useState(false);
 
   useEffect(() => {
-    setDefaultOwnerType(currentAccount?.defaultOwnerType ?? "user");
-  }, [currentAccount?.defaultOwnerType]);
+    setDefaultOwnerType(
+      activeAccountId ? (currentAccount?.defaultOwnerType ?? "user") : "user",
+    );
+  }, [activeAccountId, currentAccount?.defaultOwnerType]);
 
   const handleUpdateDefaultOwnerType = async (nextValue: "user" | "family") => {
     if (isUpdatingDefaultOwnerType || nextValue === defaultOwnerType) return;

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "cf dev -- --test-scheduled",
+    "dev": "cf dev",
     "typegen": "cf workers types",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

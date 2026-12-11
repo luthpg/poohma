@@ -166,7 +166,7 @@ describe("resolveCreateOwnerType & defaultOwnerType の検証", () => {
     });
   });
 
-  it("resolveCreateOwnerType: 空欄・未指定時のみデフォルト共有設定を採用し、明示値 (user/family) を優先すること", async () => {
+  it("resolveCreateOwnerType: 空欄・未指定時のみデフォルト共有設定を採用し、明示値 (user/family) を優先、非空の不正値は null を返すこと", async () => {
     const { resolveCreateOwnerType } = await import("@/hooks/useImportCsvDiff");
     expect(resolveCreateOwnerType(undefined, "user")).toBe("user");
     expect(resolveCreateOwnerType("", "family")).toBe("family");
@@ -175,14 +175,17 @@ describe("resolveCreateOwnerType & defaultOwnerType の検証", () => {
     expect(resolveCreateOwnerType(" USER ", "family")).toBe("user");
     expect(resolveCreateOwnerType("family", "user")).toBe("family");
     expect(resolveCreateOwnerType(" Family ", "user")).toBe("family");
+    expect(resolveCreateOwnerType("usre", "family")).toBeNull();
+    expect(resolveCreateOwnerType("invalid", "user")).toBeNull();
   });
 
-  it("useImportCsvDiff({ defaultOwnerType: 'family' }): OwnerType 未指定/空欄の新規作成行に 'family' が適用され、明示 'user' が維持されること", async () => {
+  it("useImportCsvDiff({ defaultOwnerType: 'family' }): OwnerType 未指定/空欄の新規作成行に 'family' が適用され、明示 'user' が維持され、非空の不正値は ERROR として確定対象から除外されること", async () => {
     mockQuery
       .mockResolvedValueOnce([]) // getRecordsForDiffImport
       .mockResolvedValueOnce({
         users: [{ email: "member@example.com" }],
       }); // getFamilyMembers
+    mockMutation.mockResolvedValueOnce({ createdCount: 2, updatedCount: 0 });
 
     const { result } = renderHook(() =>
       useImportCsvDiff({ defaultOwnerType: "family" }),
@@ -191,7 +194,8 @@ describe("resolveCreateOwnerType & defaultOwnerType の検証", () => {
     const csvContent = [
       "Title,OwnerType,Admins,LoginID1",
       "DefaultFamilyRow,,outsider@example.com,u1@example.com",
-      "ExplicitUserRow,user,outsider@example.com,u2@example.com",
+      "ExplicitUserRow, USER ,outsider@example.com,u2@example.com",
+      "TypoOwnerTypeRow,usre,,u3@example.com",
     ].join("\n");
 
     const file = new File([csvContent], "default_owner.csv", {
@@ -203,7 +207,7 @@ describe("resolveCreateOwnerType & defaultOwnerType の検証", () => {
     });
 
     expect(result.current.isPreviewOpen).toBe(true);
-    expect(result.current.diffItems).toHaveLength(2);
+    expect(result.current.diffItems).toHaveLength(3);
 
     const item0 = result.current.diffItems[0];
     expect(item0?.action).toBe("CREATE");
@@ -216,5 +220,106 @@ describe("resolveCreateOwnerType & defaultOwnerType の検証", () => {
     expect(item1?.action).toBe("CREATE");
     expect(item1?.createPayload?.ownerType).toBe("user");
     expect(item1?.warnings).toBeUndefined();
+
+    const item2 = result.current.diffItems[2];
+    expect(item2?.action).toBe("ERROR");
+    expect(item2?.createPayload).toBeUndefined();
+    expect(item2?.errorReason).toContain("OwnerType");
+    expect(item2?.errorReason).toContain("usre");
+
+    // 全行インデックスを渡しても ERROR 行は creates に含まれないこと
+    await act(async () => {
+      await result.current.applyDiff(new Set([0, 1, 2]));
+    });
+    expect(mockMutation).toHaveBeenCalledTimes(1);
+    const mutationPayload = mockMutation.mock.calls[0]?.[0] as {
+      creates: Array<{ title: string; ownerType: string }>;
+    };
+    expect(mutationPayload.creates).toHaveLength(2);
+    expect(mutationPayload.creates.map((c) => c.title)).toEqual([
+      "DefaultFamilyRow",
+      "ExplicitUserRow",
+    ]);
+  });
+
+  it("プレビュー解析後に defaultOwnerType が変更された場合、applyDiff は反映を中断して再解析を促すこと", async () => {
+    mockQuery.mockResolvedValueOnce([]).mockResolvedValueOnce({ users: [] });
+
+    const { result, rerender } = renderHook(
+      ({ defaultOwnerType }: { defaultOwnerType: "user" | "family" }) =>
+        useImportCsvDiff({ defaultOwnerType }),
+      { initialProps: { defaultOwnerType: "family" } },
+    );
+
+    const file = new File(["Title,OwnerType\nServiceA,"], "change_after.csv", {
+      type: "text/csv",
+    });
+
+    await act(async () => {
+      await result.current.handleFileSelect(file);
+    });
+    expect(result.current.isPreviewOpen).toBe(true);
+
+    // 確定前に defaultOwnerType を変更
+    rerender({ defaultOwnerType: "user" });
+
+    let applyResult: { createdCount: number; updatedCount: number } | null =
+      null;
+    await act(async () => {
+      applyResult = await result.current.applyDiff(new Set([0]));
+    });
+
+    expect(applyResult).toBeNull();
+    expect(mockMutation).not.toHaveBeenCalled();
+    expect(mockToast.error).toHaveBeenCalledWith(
+      "アカウントまたはデフォルト共有設定が変更されたため、反映を中断しました。CSVファイルを再度読み込んでください。",
+      expect.anything(),
+    );
+  });
+
+  it("CSV 解析中に defaultOwnerType が変更された場合、古い解析結果を確定可能にせずリセットして再解析を促すこと", async () => {
+    let resolveQuery: ((value: unknown) => void) | undefined;
+    mockQuery
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveQuery = resolve;
+          }),
+      )
+      .mockResolvedValueOnce({ users: [] });
+
+    const { result, rerender } = renderHook(
+      ({ defaultOwnerType }: { defaultOwnerType: "user" | "family" }) =>
+        useImportCsvDiff({ defaultOwnerType }),
+      { initialProps: { defaultOwnerType: "family" } },
+    );
+
+    const file = new File(["Title,OwnerType\nServiceA,"], "change_during.csv", {
+      type: "text/csv",
+    });
+
+    let selectPromise: Promise<void> | undefined;
+    await act(async () => {
+      selectPromise = result.current.handleFileSelect(file);
+    });
+
+    await vi.waitFor(() => {
+      expect(resolveQuery).toBeDefined();
+    });
+
+    // 解析途中に defaultOwnerType を変更
+    rerender({ defaultOwnerType: "user" });
+
+    await act(async () => {
+      resolveQuery?.([]);
+      await selectPromise;
+    });
+
+    expect(result.current.isPreviewOpen).toBe(false);
+    expect(result.current.diffItems).toHaveLength(0);
+    expect(mockToast.error).toHaveBeenCalledWith(
+      "解析中にアカウントまたはデフォルト共有設定が変更されました。CSVファイルを再度読み込んでください。",
+      expect.anything(),
+    );
   });
 });

@@ -210,52 +210,60 @@ test.describe("認証済みルートのアクセス検証", () => {
     });
 
     await familySettingBtn.click();
-    await expect(
-      page.getByText("デフォルト共有設定を更新しました"),
-    ).toBeVisible({ timeout: 10000 });
-    await expect(familySettingBtn).toHaveAttribute("data-state", "on");
+    try {
+      await expect(
+        page.getByText("デフォルト共有設定を更新しました"),
+      ).toBeVisible({ timeout: 10000 });
+      await expect(familySettingBtn).toHaveAttribute("data-state", "on");
 
-    // リロード後も永続化されていること
-    await page.reload();
-    await expect(familySettingBtn).toHaveAttribute("data-state", "on", {
-      timeout: 15000,
-    });
+      // リロード後も永続化されていること
+      await page.reload();
+      await expect(familySettingBtn).toHaveAttribute("data-state", "on", {
+        timeout: 15000,
+      });
 
-    // 2. /records/new を開くと所有設定が「家族と共有」で初期選択されていること
-    await page.goto("/records/new");
-    await page.waitForURL(/.*\/records\/new/, { timeout: 20000 });
+      // 2. /records/new を開くと所有設定が「家族と共有」で初期選択されていること
+      await page.goto("/records/new");
+      await page.waitForURL(/.*\/records\/new/, { timeout: 20000 });
 
-    const unlockInput = page.locator('input[placeholder="パスコード"]');
-    const recordOwnerGroup = page.locator(
-      '[aria-labelledby="owner-type-label"]',
-    );
-    await expect(recordOwnerGroup.or(unlockInput).first()).toBeVisible({
-      timeout: 15000,
-    });
+      const unlockInput = page.locator('input[placeholder="パスコード"]');
+      const recordOwnerGroup = page.locator(
+        '[aria-labelledby="owner-type-label"]',
+      );
+      await expect(recordOwnerGroup.or(unlockInput).first()).toBeVisible({
+        timeout: 15000,
+      });
 
-    if (await unlockInput.isVisible()) {
-      await unlockInput.fill(passcode);
-      const unlockBtn = page.locator('button:has-text("ロック解除")');
-      if (await unlockBtn.isVisible()) {
-        await unlockBtn.click();
-      } else {
-        await page.keyboard.press("Enter");
+      if (await unlockInput.isVisible()) {
+        await unlockInput.fill(passcode);
+        const unlockBtn = page.locator('button:has-text("ロック解除")');
+        if (await unlockBtn.isVisible()) {
+          await unlockBtn.click();
+        } else {
+          await page.keyboard.press("Enter");
+        }
+        await expect(unlockInput).not.toBeVisible({ timeout: 10000 });
       }
-      await expect(unlockInput).not.toBeVisible({ timeout: 10000 });
+
+      await expect(recordOwnerGroup).toBeVisible({ timeout: 10000 });
+      await expect(
+        recordOwnerGroup.getByRole("radio", { name: "家族と共有" }),
+      ).toHaveAttribute("data-state", "on", { timeout: 10000 });
+    } finally {
+      // 3. 途中失敗時も他テストへ影響を与えないよう設定を「自分のみ（個人用）」へ戻し保存完了まで待機
+      await page.goto("/settings");
+      await page.waitForURL(/.*\/settings/, { timeout: 20000 });
+      const resetPersonalBtn = page
+        .locator('[aria-labelledby="default-owner-type-label"]')
+        .getByRole("radio", { name: "自分のみ（個人用）" });
+      await expect(resetPersonalBtn).toBeVisible({ timeout: 15000 });
+      if ((await resetPersonalBtn.getAttribute("data-state")) !== "on") {
+        await resetPersonalBtn.click();
+        await expect(resetPersonalBtn).toHaveAttribute("data-state", "on", {
+          timeout: 10000,
+        });
+        await expect(resetPersonalBtn).toBeEnabled({ timeout: 10000 });
+      }
     }
-
-    await expect(recordOwnerGroup).toBeVisible({ timeout: 10000 });
-    await expect(
-      recordOwnerGroup.getByRole("radio", { name: "家族と共有" }),
-    ).toHaveAttribute("data-state", "on", { timeout: 10000 });
-
-    // 3. 他テストへ影響を与えないよう設定を「自分のみ（個人用）」へ戻す
-    await page.goto("/settings");
-    await page.waitForURL(/.*\/settings/, { timeout: 20000 });
-    await expect(personalSettingBtn).toBeVisible({ timeout: 15000 });
-    await personalSettingBtn.click();
-    await expect(personalSettingBtn).toHaveAttribute("data-state", "on", {
-      timeout: 10000,
-    });
   });
 });
