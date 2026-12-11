@@ -8,11 +8,11 @@
     "check:doc-sync": "tsx src/check-doc-sync.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "simple-git": "^4.0.2"
+    "simple-git": "^4.3.0"
   }
 }
