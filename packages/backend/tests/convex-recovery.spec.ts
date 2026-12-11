@@ -23,6 +23,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_sato",
@@ -104,6 +105,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "user_viewer_rec",
@@ -146,6 +148,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_legacy_recovery_kit",
@@ -197,6 +200,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_suzuki",
@@ -358,6 +362,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
 
     await t.run(async (ctx) => {
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_nofam",
@@ -373,6 +378,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_fam_nokit",
@@ -394,6 +400,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_fam_with_kit_no_otp",
@@ -463,6 +470,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
         updatedAt: Date.now(),
       });
       userWithKitId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_takahashi",
@@ -519,6 +527,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
         updatedAt: Date.now(),
       });
       accountAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: sharedFirebaseUid,
@@ -538,6 +547,7 @@ describe("2.4 リカバリーキット・2段階復元のバックエンド統�
         updatedAt: Date.now(),
       });
       accountBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: sharedFirebaseUid,

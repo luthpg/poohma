@@ -176,6 +176,7 @@ export const syncUser = identityVerifiedMutation({
       displayName,
       photoURL,
       familyRole: "viewer",
+      defaultOwnerType: "user",
       createdAt: now,
       updatedAt: now,
     });
@@ -224,6 +225,7 @@ export const getAccounts = identityVerifiedQuery({
           photoURL: acc.photoURL,
           familyId: acc.familyId,
           familyRole: acc.familyRole,
+          defaultOwnerType: acc.defaultOwnerType ?? "user",
           emailNotificationSettings: acc.emailNotificationSettings,
           family,
           onboardingVersion: acc.onboardingVersion,
@@ -261,6 +263,7 @@ export const createAccount = identityVerifiedMutation({
       displayName: trimmedName,
       photoURL: identity.pictureUrl,
       familyRole: "viewer",
+      defaultOwnerType: "user",
       createdAt: now,
       updatedAt: now,
     });
@@ -606,6 +609,7 @@ export const getUserByFirebaseUid = internalQuery({
           displayName: acc.displayName,
           photoURL: acc.photoURL,
           familyId: acc.familyId,
+          defaultOwnerType: acc.defaultOwnerType ?? "user",
           family: accFamily,
           onboardingVersion: acc.onboardingVersion,
         };
@@ -621,6 +625,7 @@ export const getUserByFirebaseUid = internalQuery({
       displayName: user.displayName,
       photoURL: user.photoURL,
       familyId: user.familyId,
+      defaultOwnerType: user.defaultOwnerType ?? "user",
       family,
       onboardingVersion: user.onboardingVersion,
       accounts: accountsWithFamily,
@@ -652,6 +657,7 @@ export const getUserById = internalQuery({
       displayName: user.displayName,
       photoURL: user.photoURL,
       familyId: user.familyId,
+      defaultOwnerType: user.defaultOwnerType ?? "user",
       family,
     };
   },
@@ -869,5 +875,22 @@ export const updateEmailNotificationSettings = authenticatedMutation({
     });
 
     return { success: true, settings: newSettings };
+  },
+});
+
+/**
+ * 新規レコード作成時のデフォルト共有設定（個人用 / 家族共有）を更新
+ */
+export const updateDefaultOwnerType = authenticatedMutation({
+  args: {
+    defaultOwnerType: v.union(v.literal("user"), v.literal("family")),
+  },
+  handler: async (ctx, args) => {
+    const { user } = ctx;
+    await ctx.db.patch(user._id, {
+      defaultOwnerType: args.defaultOwnerType,
+      updatedAt: Date.now(),
+    });
+    return { success: true, defaultOwnerType: args.defaultOwnerType };
   },
 });

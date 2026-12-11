@@ -1,4 +1,4 @@
-cloudflare-env.d.ts
+.cloudflare/
 .repomixignore
 repomix-*.xml
 **/convex/_generated/*

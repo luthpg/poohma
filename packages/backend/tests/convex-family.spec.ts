@@ -48,6 +48,7 @@ const seedTwoUserFamily_ = async (t: ReturnType<typeof convexTest>) => {
     });
 
     userAId = await ctx.db.insert("users", {
+      defaultOwnerType: "user",
       createdAt: Date.now(),
       familyRole: "admin",
       userId: "ua",
@@ -57,6 +58,7 @@ const seedTwoUserFamily_ = async (t: ReturnType<typeof convexTest>) => {
     });
 
     userBId = await ctx.db.insert("users", {
+      defaultOwnerType: "user",
       createdAt: Date.now(),
       familyRole: "admin",
       userId: "ub",
@@ -144,6 +146,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
       // シードデータ（ユーザー）
       await t.run(async (ctx) => {
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_a",
@@ -421,6 +424,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
         });
 
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "member_a",
@@ -438,6 +442,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
         });
 
         applicantId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "applicant_b",
@@ -478,6 +483,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
 
         // 家族未所属の一般ユーザー
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "stranger",
@@ -670,6 +676,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
         });
 
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "member_y",
@@ -679,6 +686,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
         });
 
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "applicant_z",
@@ -750,6 +758,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_sato",
@@ -815,6 +824,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_ttl_validation",
@@ -847,6 +857,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "viewer",
           userId: "user_viewer_invite",
@@ -903,6 +914,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           useCount: 0,
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "applicant_expired",
@@ -950,6 +962,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           useCount: 0,
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "applicant_revoked",
@@ -994,6 +1007,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_a",
@@ -1002,6 +1016,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_b",
@@ -1042,6 +1057,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "member_suzuki",
@@ -1050,6 +1066,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "applicant_suzuki",
@@ -1100,6 +1117,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         userId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "lone_user",
@@ -1182,6 +1200,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           useCount: 1,
         });
         const applicantAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "applicant",
@@ -1256,6 +1275,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
 
         // ユーザーA (唯一のメンバー)
         userSoloId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_solo",
@@ -1415,6 +1435,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         userOmitId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_omit",
@@ -1499,6 +1520,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
         });
 
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_leaving",
@@ -1508,6 +1530,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
         });
 
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_staying",
@@ -1550,6 +1573,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
 
       await t.run(async (ctx) => {
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_double",
@@ -1603,6 +1627,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
         });
 
         userDupCredId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_dup_cred",
@@ -1723,6 +1748,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
 
       await t.run(async (ctx) => {
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_orphan",
@@ -1782,6 +1808,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
 
       await t.run(async (ctx) => {
         const userAccId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_cron_test",
@@ -1834,6 +1861,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
         });
 
         userMidId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_mid",
@@ -1975,6 +2003,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
 
       await t.run(async (ctx) => {
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_abort_test",
@@ -2026,6 +2055,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         userSoloId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_solo2",
@@ -2142,6 +2172,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_migrating",
@@ -2150,6 +2181,7 @@ describe("2.1 家族管理とE2EE鍵ローテーションの統合テスト (Con
           updatedAt: Date.now(),
         });
         const stayingId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "user_staying2",
@@ -2221,6 +2253,7 @@ describe("2.1.5 家族移行（familyMigrations）のアカウント境界とア
     // 同一 Firebase UID (user_multi) で2つのアカウントを作成
     await t.run(async (ctx) => {
       account1Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_multi",
@@ -2229,6 +2262,7 @@ describe("2.1.5 家族移行（familyMigrations）のアカウント境界とア
         updatedAt: Date.now(),
       });
       account2Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_multi",
@@ -2332,6 +2366,7 @@ describe("2.1.5 家族移行（familyMigrations）のアカウント境界とア
       });
 
       userLeaveId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_leave",
@@ -2341,6 +2376,7 @@ describe("2.1.5 家族移行（familyMigrations）のアカウント境界とア
       });
 
       userRemain1Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_remain1",
@@ -2350,6 +2386,7 @@ describe("2.1.5 家族移行（familyMigrations）のアカウント境界とア
       });
 
       userRemain2Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_remain2",
@@ -2424,6 +2461,7 @@ describe("2.1.5 家族移行（familyMigrations）のアカウント境界とア
         updatedAt: Date.now(),
       });
       userSoloId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_solo_leave",
@@ -2483,6 +2521,7 @@ describe("2.1.5 KDFメタデータのスキーマ保存とバリデーション"
     const t = convexTest(schema, modules);
     await t.run(async (ctx) => {
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_kdf",
@@ -2513,6 +2552,7 @@ describe("2.1.5 KDFメタデータのスキーマ保存とバリデーション"
     const t = convexTest(schema, modules);
     await t.run(async (ctx) => {
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_kdf_omit",
@@ -2603,6 +2643,7 @@ describe("2.1.7 パスコードローテーション (rotatePasscode)", () => {
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "ua",
@@ -2612,6 +2653,7 @@ describe("2.1.7 パスコードローテーション (rotatePasscode)", () => {
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "ub",
@@ -2711,6 +2753,7 @@ describe("2.1.7 パスコードローテーション (rotatePasscode)", () => {
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "ua",
@@ -2746,6 +2789,7 @@ describe("2.1.7 パスコードローテーション (rotatePasscode)", () => {
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "ua",
@@ -2771,6 +2815,7 @@ describe("2.1.7 パスコードローテーション (rotatePasscode)", () => {
 
     await t.run(async (ctx) => {
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "no_family_user",
@@ -2808,6 +2853,7 @@ describe("2.1.7 パスコードローテーション (rotatePasscode)", () => {
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "u_viewer_rotate",
@@ -2857,6 +2903,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -2867,6 +2914,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -2923,6 +2971,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         userId: "user_a",
         email: "a@example.com",
         displayName: "ユーザーA",
@@ -2933,6 +2982,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         userId: "user_b",
         email: "b@example.com",
         displayName: "ユーザーB",
@@ -3060,6 +3110,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
         updatedAt: Date.now(),
       });
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         userId: "uid_b_independent",
         email: "user_b_ind@example.com",
         displayName: "User B Ind",
@@ -3113,6 +3164,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         userId: "uid_admin_sibling",
         email: "admin_sibling@example.com",
         displayName: "Admin",
@@ -3124,6 +3176,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
 
       // 同一UIDを持つ2つのアカウント
       accountB1Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         userId: "uid_b_shared",
         email: "b1@example.com",
         displayName: "Account B1",
@@ -3133,6 +3186,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
         updatedAt: Date.now(),
       });
       accountB2Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         userId: "uid_b_shared",
         email: "b2@example.com",
         displayName: "Account B2",
@@ -3207,6 +3261,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -3217,6 +3272,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
 
       // 同一UIDの別アカウント
       userA2Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -3260,6 +3316,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "viewer_kicker",
@@ -3269,6 +3326,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       targetId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "victim",
@@ -3314,6 +3372,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -3323,6 +3382,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userOtherId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_other",
@@ -3362,6 +3422,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -3371,6 +3432,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -3429,6 +3491,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -3438,6 +3501,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -3500,6 +3564,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -3563,6 +3628,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -3572,6 +3638,7 @@ describe("2.1.13 メンバーキック機能とExport Vault（E2EEデータ持�
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -3685,6 +3752,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "admin_user",
@@ -3693,6 +3761,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       targetAccId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "target_user",
@@ -3742,6 +3811,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "admin_user",
@@ -3750,6 +3820,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       targetAccId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "viewer_user",
@@ -3784,6 +3855,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       soleAdminAccId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "sole_admin_user",
@@ -3792,6 +3864,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "viewer_user",
@@ -3827,6 +3900,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       adminAccId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "admin_user",
@@ -3835,6 +3909,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       viewerAccId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "viewer_user",
@@ -3890,6 +3965,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "admin_user",
@@ -3898,6 +3974,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "viewer_user",
@@ -3906,6 +3983,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       const app1AccId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         userId: "applicant_1",
         email: "app1@example.com",
@@ -3913,6 +3991,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       const app2AccId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         userId: "applicant_2",
         email: "app2@example.com",
@@ -3991,6 +4070,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       leavingAdminId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "leaving_admin",
@@ -3999,6 +4079,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       remainingAdminId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "remaining_admin",
@@ -4007,6 +4088,7 @@ describe("家族ロール管理（updateMemberRole & 認可・不変条件ガー
         updatedAt: Date.now(),
       });
       viewerId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "viewer_member",
@@ -4065,6 +4147,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         userId: "family_admin_177",
         email: "admin177@example.com",
@@ -4115,6 +4198,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         userId: "trim_admin_177",
         email: "trim@example.com",
@@ -4153,6 +4237,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         userId: "val_admin_177",
         email: "val@example.com",
@@ -4196,6 +4281,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         userId: "viewer_user_177",
         email: "viewer177@example.com",
@@ -4228,6 +4314,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
 
     await t.run(async (ctx) => {
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         userId: "no_family_user_177",
         email: "nofamily@example.com",
@@ -4270,6 +4357,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
         });
 
         userAId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "user_a",
           email: "a@example.com",
           familyId,
@@ -4279,6 +4367,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
         });
 
         userBId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "user_b",
           email: "b@example.com",
           familyId,
@@ -4423,6 +4512,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
         });
 
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "admin_a",
           email: "admin_a@example.com",
           familyId: familyAId,
@@ -4432,6 +4522,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
         });
 
         userBId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "user_b",
           email: "b@example.com",
           familyRole: "viewer",
@@ -4552,6 +4643,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
         });
 
         userAId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "user_a",
           email: "a@example.com",
           familyId,
@@ -4561,6 +4653,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
         });
 
         userBId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "user_b",
           email: "b@example.com",
           familyId,
@@ -4654,6 +4747,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
         });
 
         userBId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "user_b",
           email: "b@example.com",
           familyRole: "viewer",
@@ -4728,6 +4822,7 @@ describe("2.1.18 家族グループ名の変更 (Issue 177)", () => {
         });
 
         userId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "orphan_user",
           email: "orphan@example.com",
           familyRole: "viewer",

@@ -60,6 +60,7 @@ function BulkSettingsPage() {
     reset,
   } = useImportCsvDiff({
     accountId: activeAccount?._id,
+    defaultOwnerType: activeAccount?.defaultOwnerType ?? "user",
   });
 
   const handleApplyWithStats = async (selectedIndices: Set<number>) => {

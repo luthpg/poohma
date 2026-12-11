@@ -8,7 +8,7 @@ dist-ssr
 .cta.json
 .nitro
 .tanstack
-.wrangler
+.cloudflare
 .output
 .vinxi
 __unconfig*

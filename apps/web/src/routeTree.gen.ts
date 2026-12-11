@@ -130,6 +130,7 @@ const publicNewsIdRoute = publicNewsIdRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof publicIndexRoute
   '/dashboard': typeof appDashboardRoute
   '/family': typeof appFamilyRoute
   '/recovery': typeof appRecoveryRoute
@@ -139,7 +140,6 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof publicPrivacyPolicyRoute
   '/terms-of-service': typeof publicTermsOfServiceRoute
   '/usage': typeof publicUsageRoute
-  '/': typeof publicIndexRoute
   '/records/$id': typeof appRecordsIdRoute
   '/records/new': typeof appRecordsNewRoute
   '/settings/bulk': typeof appSettingsBulkRoute
@@ -150,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/news/': typeof publicNewsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof publicIndexRoute
   '/dashboard': typeof appDashboardRoute
   '/family': typeof appFamilyRoute
   '/recovery': typeof appRecoveryRoute
@@ -159,7 +160,6 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof publicPrivacyPolicyRoute
   '/terms-of-service': typeof publicTermsOfServiceRoute
   '/usage': typeof publicUsageRoute
-  '/': typeof publicIndexRoute
   '/records/$id': typeof appRecordsIdRoute
   '/records/new': typeof appRecordsNewRoute
   '/settings/bulk': typeof appSettingsBulkRoute
@@ -195,6 +195,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/dashboard'
     | '/family'
     | '/recovery'
@@ -204,7 +205,6 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms-of-service'
     | '/usage'
-    | '/'
     | '/records/$id'
     | '/records/new'
     | '/settings/bulk'
@@ -215,6 +215,7 @@ export interface FileRouteTypes {
     | '/news/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/'
     | '/dashboard'
     | '/family'
     | '/recovery'
@@ -224,7 +225,6 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/terms-of-service'
     | '/usage'
-    | '/'
     | '/records/$id'
     | '/records/new'
     | '/settings/bulk'
@@ -267,14 +267,14 @@ declare module '@tanstack/react-router' {
     '/(app)': {
       id: '/(app)'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof appRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(public)': {
       id: '/(public)'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof publicRouteRouteImport
       parentRoute: typeof rootRouteImport
     }

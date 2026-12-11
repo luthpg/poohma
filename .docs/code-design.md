@@ -234,6 +234,7 @@ users     0..* ── * viewLogs          (viewLogs.accountId → users._id, opt
 | familyId                  | Id<families>(optional) | 所属家族グループ（アカウントごとに独立）                                                              |
 | familyRole                | ("admin" \| "viewer")  | 家族内ロール（"admin": ファミリー管理者, "viewer": メンバー）                                         |
 | onboardingVersion         | number(optional)       | オンボーディング進捗バージョン（未開始: 0または未設定、完了: 1以上）                                  |
+| defaultOwnerType          | ("user" \| "family")   | 新規レコード作成・CSV新規追加（OwnerType未指定）時のデフォルト所有設定（初期値: "user"、FR-SET-05）   |
 | emailNotificationSettings | object(optional)       | メール配信設定（notifyRecordChanges, notifyFamilyActivity, notifyDataExport, notifySecuritySettings） |
 | createdAt                 | number                 | 作成日時                                                                                              |
 | updatedAt                 | number                 | 更新日時                                                                                              |
@@ -949,14 +950,15 @@ DEKは credentials.passwordHintDekEncrypted / passwordHintDekIv として保存�
 
 ### 7.1 convex/users.ts
 
-| 関数                 | 種別          | 認可             | 概要                                                                                                                                                                                                                                                                                                                     |
-| -------------------- | ------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| syncUser             | Mutation      | identityVerified | ログイン時のユーザー情報同期（新規作成／UID引き継ぎ／プロフィール更新）。別UID引き継ぎ時は `serviceRecords.userId`、`joinRequests`、`familyMigrations` も新UIDへ付け替えて孤児化を防止する（所有権を示す `serviceRecords.accountId` は維持）。新規ログイン時はIP・位置情報等をもとにログイン通知メールをスケジュール送信 |
-| updateProfile        | Mutation      | authenticated    | 表示名の更新                                                                                                                                                                                                                                                                                                             |
-| notifyBiometricEvent | Mutation      | authenticated    | 生体認証の登録・解除イベントを検知し、セキュリティ通知メールをスケジュール送信                                                                                                                                                                                                                                           |
-| deleteAccount        | Mutation      | authenticated    | 退会処理（所有レコード削除、家族最終メンバー時は家族も削除）。退会完了通知メールを送信                                                                                                                                                                                                                                   |
-| getUserByFirebaseUid | InternalQuery | 内部限定         | UIDからユーザー＋所属家族情報、および紐づく全アカウント（各アカウントの所属家族情報含む）を取得（HTTP Action経由）                                                                                                                                                                                                       |
-| getUserById          | InternalQuery | 内部限定         | Convex内部IDからユーザー＋家族情報を取得                                                                                                                                                                                                                                                                                 |
+| 関数                   | 種別          | 認可             | 概要                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | ------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| syncUser               | Mutation      | identityVerified | ログイン時のユーザー情報同期（新規作成／UID引き継ぎ／プロフィール更新）。別UID引き継ぎ時は `serviceRecords.userId`、`joinRequests`、`familyMigrations` も新UIDへ付け替えて孤児化を防止する（所有権を示す `serviceRecords.accountId` は維持）。新規ログイン時はIP・位置情報等をもとにログイン通知メールをスケジュール送信 |
+| updateProfile          | Mutation      | authenticated    | 表示名の更新                                                                                                                                                                                                                                                                                                             |
+| updateDefaultOwnerType | Mutation      | authenticated    | アカウント単位のデフォルト共有設定（`defaultOwnerType: "user" \| "family"`）の更新（FR-SET-05）                                                                                                                                                                                                                          |
+| notifyBiometricEvent   | Mutation      | authenticated    | 生体認証の登録・解除イベントを検知し、セキュリティ通知メールをスケジュール送信                                                                                                                                                                                                                                           |
+| deleteAccount          | Mutation      | authenticated    | 退会処理（所有レコード削除、家族最終メンバー時は家族も削除）。退会完了通知メールを送信                                                                                                                                                                                                                                   |
+| getUserByFirebaseUid   | InternalQuery | 内部限定         | UIDからユーザー＋所属家族情報、および紐づく全アカウント（各アカウントの所属家族情報含む）を取得（HTTP Action経由）                                                                                                                                                                                                       |
+| getUserById            | InternalQuery | 内部限定         | Convex内部IDからユーザー＋家族情報を取得                                                                                                                                                                                                                                                                                 |
 
 ### 7.2 convex/families.ts
 
@@ -1472,9 +1474,9 @@ convex/crons.ts に登録されている定期ジョブ一覧:
 
 ### バックアップ環境（Cloudflare Workers Secret: workers/backup）
 
-| 変数名              | 説明                                                                                                               |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `CONVEX_DEPLOY_KEY` | Convex Deploy Key（`prod:...` 形式）。Cloudflare Secrets で暗号化保存（`wrangler secret put CONVEX_DEPLOY_KEY`）。 |
+| 変数名              | 説明                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `CONVEX_DEPLOY_KEY` | Convex Deploy Key（`prod:...` 形式）。Cloudflare Secrets で暗号化保存（`cf workers secrets update CONVEX_DEPLOY_KEY`）。 |
 
 ## 16. デプロイ構成
 
@@ -1498,7 +1500,7 @@ convex/crons.ts に登録されている定期ジョブ一覧:
 - **ブラウザテスト** ：@vitest/browser-playwright によるブラウザ実行モードのテスト。
 - **コンポーネントカタログ** ：Storybook（Storybook Test Runner + axe-core による `a11y: { test: "error" }` 自動検証、テーマ切替アドオン等を含む）。
 - **静的解析／フォーマット** ：Biome（ `check` / `check:ci` スクリプト）。
-- **型チェック** ： `tsc --noEmit` 、および `microcms-typegen check`（ `check:cms` スクリプトによる microCMS 管理画面スキーマと `packages/shared/src/types/microcms.d.ts` の整合性検証）。
+- **型チェック** ： `tsc --noEmit` 、および `microcms-typegen check`（ `check:cms` スクリプトによる microCMS 管理画面スキーマと `packages/shared/src/types/microcms.d.ts` の整合性検証）。Cloudflare Workers パッケージ（`@poohma/admin`, `@poohma/backup`）の環境型定義（`.cloudflare/types/index.d.ts`）は `.gitignore` 対象とし、`turbo.json` の `typegen` タスク（`cf workers types`）を `typecheck` / `build` の先行依存として定義することで、CI およびローカルのクリーン環境でも自動生成される。
 
 ## 18. 今後の課題（技術的観点）
 

@@ -8,15 +8,35 @@ describe("uploadZipStreamToR2", () => {
 
   beforeAll(async () => {
     mf = new Miniflare({
-      modules: true,
-      script: "export default { fetch() { return new Response(null); } }",
-      r2Buckets: ["BACKUP_BUCKET"],
+      enableDevRegistry: false,
+      workers: [
+        {
+          config: {
+            name: "test-worker",
+            compatibilityDate: "2026-08-27",
+            manifest: {
+              mainModule: "index.js",
+              modules: {
+                "index.js": {
+                  type: "esm",
+                  contents: "export default { fetch() { return new Response(null); } }",
+                },
+              },
+            },
+            env: {
+              BACKUP_BUCKET: {
+                type: "r2",
+              },
+            },
+          },
+        },
+      ],
     });
     bucket = (await mf.getR2Bucket("BACKUP_BUCKET")) as unknown as R2Bucket;
   });
 
   afterAll(async () => {
-    await mf.dispose();
+    await mf?.dispose();
   });
 
   function createStreamFromChunks(chunks: Uint8Array[]): ReadableStream<Uint8Array> {

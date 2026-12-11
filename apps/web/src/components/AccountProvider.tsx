@@ -21,12 +21,13 @@ type RawAccount = FunctionReturnType<typeof api.users.getAccounts>[number];
 
 export type Account = Omit<
   Doc<"users">,
-  "_creationTime" | "createdAt" | "familyRole"
+  "_creationTime" | "createdAt" | "familyRole" | "defaultOwnerType"
 > & {
   id: Id<"users">;
   name?: string;
   createdAt?: Doc<"users">["createdAt"];
   familyRole?: Doc<"users">["familyRole"];
+  defaultOwnerType?: "user" | "family";
   family?: RawAccount["family"];
 };
 
@@ -62,6 +63,7 @@ export function AccountProvider({
   initialUser?: {
     accountId?: Id<"users">;
     familyId?: Id<"families">;
+    defaultOwnerType?: "user" | "family";
     family?: Account["family"];
     accounts?: {
       _id: Id<"users">;
@@ -71,6 +73,7 @@ export function AccountProvider({
       displayName?: string;
       photoURL?: string;
       familyId?: Id<"families">;
+      defaultOwnerType?: "user" | "family";
       family?: Account["family"];
     }[];
   } | null;
