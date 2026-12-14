@@ -62,6 +62,7 @@ export function AccountProvider({
   initialUser?: {
     accountId?: Id<"users">;
     familyId?: Id<"families">;
+    defaultOwnerType: "user" | "family";
     family?: Account["family"];
     accounts?: {
       _id: Id<"users">;
@@ -71,6 +72,7 @@ export function AccountProvider({
       displayName?: string;
       photoURL?: string;
       familyId?: Id<"families">;
+      defaultOwnerType: "user" | "family";
       family?: Account["family"];
     }[];
   } | null;

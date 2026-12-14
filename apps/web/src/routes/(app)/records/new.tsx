@@ -123,6 +123,7 @@ function NewRecordComponent() {
 
   const { isAuthenticated } = useConvexAuth();
   const {
+    activeAccount,
     activeAccountId,
     switchAccount,
     accounts,
@@ -212,8 +213,12 @@ function NewRecordComponent() {
     isAccountLoading,
     switchAccount,
   ]);
+
+  const defaultOwnerType = activeAccount?.defaultOwnerType ?? "user";
   const initialValues = useMemo(() => {
-    const init: Partial<RecordFormValues> = {};
+    const init: Partial<RecordFormValues> = {
+      ownerType: defaultOwnerType,
+    };
     if (url) init.url = url;
     if (title) init.title = title;
     if (loginId) {
@@ -225,8 +230,8 @@ function NewRecordComponent() {
         },
       ];
     }
-    return Object.keys(init).length > 0 ? init : undefined;
-  }, [url, title, loginId]);
+    return init;
+  }, [url, title, loginId, defaultOwnerType]);
 
   const form = useRecordForm(initialValues, undefined, draftId, {
     autoUnlock: !isResolvingTargetAccount && !accountResolutionError,

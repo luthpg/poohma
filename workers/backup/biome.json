@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "root": false,
   "extends": ["../../biome.json"],
   "vcs": {
@@ -9,6 +9,12 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": [".*", "src/**/*", "!**/cloudflare-env.d.ts"]
+    "includes": [
+      ".*",
+      "src/**/*",
+      "cloudflare.config.ts",
+      "vite.config.ts",
+      "!.cloudflare"
+    ]
   }
 }

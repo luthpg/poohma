@@ -319,6 +319,17 @@ export function CsvHelpDialog({
               </li>
               <li>
                 <strong className="text-foreground">
+                  共有範囲（OwnerType列）の初期値
+                </strong>
+                <br />
+                <JpText>
+                  新規追加（RecordIdが空欄）で OwnerType
+                  列が空欄または列自体が省略されている場合は、アカウント設定の「デフォルト共有設定」（初期値:
+                  自分のみ）が適用されます。既存レコードの更新で空欄にした場合は現在の共有範囲が維持されます。
+                </JpText>
+              </li>
+              <li>
+                <strong className="text-foreground">
                   共有データの管理者（Admins列）
                 </strong>
                 <br />

@@ -289,3 +289,10 @@
 - **CI におけるスキーマ乖離検知（`check:cms`）と Biome 除外の徹底**:
   - CI（`.github/workflows/ci.yml`）の `Check microCMS schema` ステップにて `pnpm run check:cms`（`microcms-typegen check`）を実行し、microCMS 管理画面側の実スキーマとリポジトリ内の `packages/shared/src/types/microcms.d.ts` が完全一致していることを検証する（実行には `MICROCMS_API_KEY` にマネジメント API の「API情報の取得」権限が必要）。
   - `microcms-typegen check` は生成コードとの厳密な文字列比較を行うため、`biome.json` で `!**/packages/shared/src/types/microcms.d.ts` を除外設定し、Biome（`pnpm check`）による自動整形でファイル内容が書き換わって `Out of date` エラーになることを防止する。
+
+### Cloudflare Workers 型定義（`.cloudflare/types`）の `.gitignore` 管理と自動先行生成
+
+- **生成型の非追跡と `turbo.json` による Single Source of Truth**:
+  - `cf workers types` が生成する `.cloudflare/types/index.d.ts` は `.cloudflare/` ディレクトリごと `.gitignore` 対象とし、リポジトリにはコミットしない（設定の Source of Truth は各パッケージの `cloudflare.config.ts` とする）。
+  - クリーンな CI 環境や新規 clone 直後でも型欠落エラーを起こさないよう、`turbo.json` の `typegen` タスク（`inputs: ["cloudflare.config.ts"]`, `outputs: [".cloudflare/types/**"]`）を `typecheck` および `build` の `dependsOn` に組み込み、ローカル・CI 双方で自動的に先行実行される構造を維持する。
+  - `workers/backup/biome.json` のように `vcs.useIgnoreFile: false` を設定するパッケージでは `includes` に `"!.cloudflare"` を明示し、自動生成ファイルへの Lint/Format 干渉を防止する。

@@ -53,6 +53,7 @@ describe("2.2.1 閲覧権限（ownerType）の境界値テスト (Convex版)", (
 
       // ユーザーA と ユーザーB (家族1所属)
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -62,6 +63,7 @@ describe("2.2.1 閲覧権限（ownerType）の境界値テスト (Convex版)", (
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -72,6 +74,7 @@ describe("2.2.1 閲覧権限（ownerType）の境界値テスト (Convex版)", (
 
       // ユーザーC (家族未所属)
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_c",
@@ -210,6 +213,7 @@ describe("2.2.3 CSVインポートのバリデーションと境界値 (Convex�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "csv_user",
@@ -284,6 +288,7 @@ describe("2.2.3 CSVインポートのバリデーションと境界値 (Convex�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "limit_user",
@@ -315,6 +320,7 @@ describe("2.2.3 CSVインポートのバリデーションと境界値 (Convex�
 
     await t.run(async (ctx) => {
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "no_family_user",
@@ -355,6 +361,7 @@ describe("2.2.3 CSVインポートのバリデーションと境界値 (Convex�
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "tag_limit_user",
@@ -410,6 +417,7 @@ describe("Drive型ACLモデルのCRUDと共有機能テスト", () => {
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -419,6 +427,7 @@ describe("Drive型ACLモデルのCRUDと共有機能テスト", () => {
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -490,6 +499,7 @@ describe("Drive型ACLモデルのCRUDと共有機能テスト", () => {
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -499,6 +509,7 @@ describe("Drive型ACLモデルのCRUDと共有機能テスト", () => {
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "user_b",
@@ -570,6 +581,7 @@ describe("Drive型ACLモデルのCRUDと共有機能テスト", () => {
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -579,6 +591,7 @@ describe("Drive型ACLモデルのCRUDと共有機能テスト", () => {
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "user_b",
@@ -646,6 +659,7 @@ describe("Drive型ACLモデルのCRUDと共有機能テスト", () => {
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -739,6 +753,7 @@ describe("Drive型ACLモデルのCRUDと共有機能テスト", () => {
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -801,6 +816,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -809,6 +825,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -856,6 +873,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       const userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_bulk_a",
@@ -864,6 +882,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       const userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_bulk_b",
@@ -929,6 +948,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       const userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_bulk_owner",
@@ -937,6 +957,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "user_bulk_member",
@@ -1000,6 +1021,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       const user1Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "u1",
@@ -1008,6 +1030,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       const user2Id = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "u2",
@@ -1097,6 +1120,7 @@ describe("レコード削除・一括操作の認可検証 (deleteRecord / delet
         updatedAt: Date.now(),
       });
       const accountId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_order",
@@ -1178,6 +1202,7 @@ describe("2.2.8 CSVエクスポート（fetchRecordsForExport）の権限・整�
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_export_a",
@@ -1188,6 +1213,7 @@ describe("2.2.8 CSVエクスポート（fetchRecordsForExport）の権限・整�
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_export_b",
@@ -1331,6 +1357,7 @@ describe("2.2.8 CSVエクスポート（fetchRecordsForExport）の権限・整�
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_admin_a",
@@ -1341,6 +1368,7 @@ describe("2.2.8 CSVエクスポート（fetchRecordsForExport）の権限・整�
       });
 
       userCId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "user_viewer_c",
@@ -1430,6 +1458,7 @@ describe("2.2.8 CSVエクスポート（fetchRecordsForExport）の権限・整�
 
     await t.run(async (ctx) => {
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_legit_a",
@@ -1438,6 +1467,7 @@ describe("2.2.8 CSVエクスポート（fetchRecordsForExport）の権限・整�
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_victim_b",
@@ -1477,6 +1507,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -1487,6 +1518,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
       });
 
       userBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -1578,6 +1610,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -1639,6 +1672,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
         updatedAt: now,
       });
       const accountId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "cleanup_user",
@@ -1702,6 +1736,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -1712,6 +1747,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
       });
 
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_b",
@@ -1832,6 +1868,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_chunk_a",
@@ -1922,6 +1959,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_limit_a",
@@ -1992,6 +2030,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
       });
 
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_paginated_a",
@@ -2095,6 +2134,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
         updatedAt: Date.now(),
       });
       userAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "user_a",
@@ -2103,6 +2143,7 @@ describe("同時編集検知と楽観的ロック競合防止（FR-REC-15）", (
         updatedAt: Date.now(),
       });
       viewerId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "viewer_b",
@@ -2209,6 +2250,7 @@ describe("2.2.14 CSV差分インポート・安定ID（stableId）検証", () =>
         updatedAt: Date.now(),
       });
       const userId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "diff_user",
@@ -2283,6 +2325,7 @@ describe("2.2.14 CSV差分インポート・安定ID（stableId）検証", () =>
         updatedAt: Date.now(),
       });
       const adminUserId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "diff_admin",
@@ -2291,6 +2334,7 @@ describe("2.2.14 CSV差分インポート・安定ID（stableId）検証", () =>
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "viewer",
         userId: "diff_viewer",
@@ -2346,6 +2390,7 @@ describe("2.2.14 CSV差分インポート・安定ID（stableId）検証", () =>
         updatedAt: Date.now(),
       });
       const userId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "apply_user",
@@ -2475,6 +2520,7 @@ describe("2.2.14 CSV差分インポート・安定ID（stableId）検証", () =>
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "rollback_user",
@@ -2516,6 +2562,7 @@ describe("2.2.14 CSV差分インポート・安定ID（stableId）検証", () =>
         updatedAt: Date.now(),
       });
       userAccountId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "val_user",
@@ -2627,6 +2674,7 @@ describe("2.4 getRecords 検索・フィルタリング機能 (Convex版)", () =
       });
 
       userAccountId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "search_user",
@@ -2851,6 +2899,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         updatedAt: Date.now(),
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         updatedAt: Date.now(),
         familyRole: "admin",
@@ -2859,6 +2908,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         familyId,
       });
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         updatedAt: Date.now(),
         familyRole: "viewer",
@@ -2990,6 +3040,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "admin_user",
           email: "admin@example.com",
           familyId,
@@ -2999,6 +3050,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         viewerAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "viewer_user",
           email: "viewer@example.com",
           familyId,
@@ -3126,6 +3178,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "admin_user_2",
           email: "admin2@example.com",
           familyId,
@@ -3135,6 +3188,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         viewerAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "viewer_user_2",
           email: "viewer2@example.com",
           familyId,
@@ -3260,6 +3314,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "admin_user_3",
           email: "admin3@example.com",
           familyId,
@@ -3343,6 +3398,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "admin_user_auth",
@@ -3352,6 +3408,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         memberAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "viewer",
           userId: "member_user_auth",
@@ -3434,6 +3491,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "admin_user_auth2",
@@ -3443,6 +3501,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         memberAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "viewer",
           userId: "member_user_auth2",
@@ -3523,6 +3582,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "admin_user_auth3",
@@ -3532,6 +3592,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         });
 
         memberAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "viewer",
           userId: "member_user_auth3",
@@ -3611,6 +3672,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
           updatedAt: Date.now(),
         });
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "admin_370",
@@ -3619,6 +3681,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "viewer",
           userId: "viewer_370",
@@ -3705,6 +3768,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
           updatedAt: Date.now(),
         });
         const userId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "diffval_user",
@@ -3778,6 +3842,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
           updatedAt: Date.now(),
         });
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "session_admin",
@@ -3786,6 +3851,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
           updatedAt: Date.now(),
         });
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "viewer",
           userId: "session_viewer",
@@ -3844,6 +3910,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
           updatedAt: Date.now(),
         });
         adminAccountId = await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           createdAt: Date.now(),
           familyRole: "admin",
           userId: "cascade_admin",
@@ -3938,6 +4005,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
             updatedAt: Date.now(),
           });
           userId = await ctx.db.insert("users", {
+            defaultOwnerType: "user",
             userId: "tag_user",
             email: "tag_user@example.com",
             familyId,
@@ -4030,6 +4098,7 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
             updatedAt: Date.now(),
           });
           userId = await ctx.db.insert("users", {
+            defaultOwnerType: "user",
             userId: "bulk_user",
             email: "bulk_user@example.com",
             familyId,
@@ -4094,6 +4163,146 @@ describe("レコードのアーカイブ・復元機能テスト (Issue #154)", 
         const afterNoOpRec = await t.run(async (ctx) => ctx.db.get(recordId));
         expect(afterNoOpRec?.revision).toBe(1);
       });
+    });
+  });
+});
+
+describe("デフォルト共有設定 (defaultOwnerType) に基づくレコード作成・CSVインポートの検証", () => {
+  it("defaultOwnerType='family' の場合、createRecord / importRecords / applyImportDiff(creates) で ownerType 省略時に共有レコードが作成され、明示指定 'user' と UPDATE 空欄維持は優先されること", async () => {
+    const t = convexTest(schema, modules);
+    let familyId!: Id<"families">;
+    let viewerAccId!: Id<"users">;
+    let existingPersonalStableId!: string;
+    let existingPersonalId!: Id<"serviceRecords">;
+
+    await t.run(async (ctx) => {
+      familyId = await ctx.db.insert("families", {
+        ...mockCryptoMaterials,
+        name: "Default OwnerType Family",
+        updatedAt: Date.now(),
+      });
+      viewerAccId = await ctx.db.insert("users", {
+        userId: "viewer_default_family",
+        email: "viewer-default@example.com",
+        familyId,
+        familyRole: "viewer",
+        defaultOwnerType: "family",
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      });
+      existingPersonalStableId = crypto.randomUUID();
+      existingPersonalId = await ctx.db.insert("serviceRecords", {
+        title: "Existing Personal",
+        sortKey: "existing",
+        accountId: viewerAccId,
+        userId: "viewer_default_family",
+        familyId,
+        ownerType: "user",
+        admins: [],
+        tags: [],
+        stableId: existingPersonalStableId,
+        revision: 0,
+        isArchived: false,
+        updatedAt: Date.now(),
+        updatedByAccountId: viewerAccId,
+      });
+    });
+
+    const viewerClient = t.withIdentity({
+      subject: "viewer_default_family",
+      email: "viewer-default@example.com",
+    });
+
+    // 1. createRecord で ownerType 省略 → defaultOwnerType("family") が適用され viewer は admins に追加
+    const recDefaultId = await viewerClient.mutation(api.records.createRecord, {
+      title: "Created With Default Family",
+      credentials: [],
+      tags: [],
+    });
+    // 2. createRecord で明示的に "user" を指定 → 指定値 "user" が優先される
+    const recExplicitUserId = await viewerClient.mutation(
+      api.records.createRecord,
+      {
+        title: "Created Explicit User",
+        ownerType: "user",
+        credentials: [],
+        tags: [],
+      },
+    );
+
+    // 3. applyImportDiff: CREATE (ownerType 省略 → family) と UPDATE (ownerType 省略 → 既存 user を維持)
+    const diffRes = await viewerClient.mutation(api.records.applyImportDiff, {
+      creates: [
+        {
+          title: "Diff Created Default Family",
+          tags: [],
+          credentials: [],
+        },
+        {
+          title: "Diff Created Explicit User",
+          ownerType: "user",
+          tags: [],
+          credentials: [],
+        },
+      ],
+      updates: [
+        {
+          stableId: existingPersonalStableId,
+          memo: "Updated Memo Only",
+          credentials: [],
+        },
+      ],
+    });
+    expect(diffRes).toEqual({ createdCount: 2, updatedCount: 1 });
+
+    // 4. importRecords で ownerType 省略 → defaultOwnerType("family") が適用されること
+    const importRes = await viewerClient.mutation(api.records.importRecords, {
+      records: [
+        {
+          title: "Legacy Import Default Family",
+          tags: [],
+          credentials: [],
+        },
+      ],
+    });
+    expect(importRes.successes).toBe(1);
+
+    await t.run(async (ctx) => {
+      const recDefault = await ctx.db.get(recDefaultId);
+      expect(recDefault?.ownerType).toBe("family");
+      expect(recDefault?.ownerFamilyId).toBe(familyId);
+      expect(recDefault?.admins).toEqual([viewerAccId]);
+
+      const recExplicit = await ctx.db.get(recExplicitUserId);
+      expect(recExplicit?.ownerType).toBe("user");
+      expect(recExplicit?.ownerFamilyId).toBeUndefined();
+
+      const all = await ctx.db
+        .query("serviceRecords")
+        .withIndex("by_family_sortKey", (q) => q.eq("familyId", familyId))
+        .collect();
+
+      const diffCreated = all.find(
+        (r) => r.title === "Diff Created Default Family",
+      );
+      expect(diffCreated?.ownerType).toBe("family");
+      expect(diffCreated?.ownerFamilyId).toBe(familyId);
+      expect(diffCreated?.admins).toEqual([viewerAccId]);
+
+      const diffExplicitUser = all.find(
+        (r) => r.title === "Diff Created Explicit User",
+      );
+      expect(diffExplicitUser?.ownerType).toBe("user");
+
+      const updatedPersonal = await ctx.db.get(existingPersonalId);
+      expect(updatedPersonal?.memo).toBe("Updated Memo Only");
+      expect(updatedPersonal?.ownerType).toBe("user");
+
+      const legacyImported = all.find(
+        (r) => r.title === "Legacy Import Default Family",
+      );
+      expect(legacyImported?.ownerType).toBe("family");
+      expect(legacyImported?.ownerFamilyId).toBe(familyId);
     });
   });
 });

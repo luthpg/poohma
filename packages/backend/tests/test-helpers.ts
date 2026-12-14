@@ -55,12 +55,14 @@ export function createTestUserData(
     userId: string;
     email: string;
     familyRole?: "admin" | "viewer";
+    defaultOwnerType?: "user" | "family";
     displayName?: string;
     familyId?: Id<"families">;
   } & Record<string, unknown>,
 ) {
   return {
     familyRole: "admin" as const,
+    defaultOwnerType: "user" as const,
     createdAt: Date.now(),
     updatedAt: Date.now(),
     ...data,

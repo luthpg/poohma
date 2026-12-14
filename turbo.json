@@ -21,8 +21,12 @@
     "GITHUB_SHA"
   ],
   "tasks": {
+    "typegen": {
+      "inputs": ["cloudflare.config.ts"],
+      "outputs": [".cloudflare/types/**"]
+    },
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["typegen", "^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
         "!**/*.md",
@@ -30,14 +34,19 @@
         "!**/*.spec.*",
         "!**/*.test.*"
       ],
-      "outputs": ["dist/**", ".vercel/**", ".output/**"]
+      "outputs": [
+        "dist/**",
+        ".vercel/**",
+        ".output/**",
+        ".cloudflare/output/**"
+      ]
     },
     "build-storybook": {
       "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"],
+      "dependsOn": ["typegen", "^typecheck"],
       "inputs": ["**/*.ts", "**/*.tsx", "tsconfig*.json"]
     },
     "test": {

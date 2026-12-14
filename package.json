@@ -1,6 +1,6 @@
 {
   "name": "poohma",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "private": true,
   "type": "module",
   "scripts": {
@@ -38,15 +38,16 @@
     "convex:deploy": "pnpm server exec convex deploy",
     "convex:deploy:dry-run": "pnpm server exec convex deploy --dry-run",
     "demo:export": "pnpm server demo:export",
+    "typegen:cf": "turbo run typegen",
     "typegen:cms": "pnpm shared typegen:cms",
     "check:cms": "pnpm shared check:cms",
     "preview": "pnpm web preview:browser",
     "preview:auth": "pnpm web exec playwright test e2e/auth.setup.ts --project=setup --no-deps"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.6",
+    "@biomejs/biome": "^2.6.10",
     "tsx": "^4.23.15",
-    "turbo": "^2.11.10",
+    "turbo": "^2.11.14",
     "typescript": "^7.0.2"
   },
   "packageManager": "pnpm@12.14.0",
@@ -58,7 +59,7 @@
     },
     "runtime": {
       "name": "node",
-      "version": "^26.13.0",
+      "version": "^26.15.0",
       "onFail": "download"
     }
   }

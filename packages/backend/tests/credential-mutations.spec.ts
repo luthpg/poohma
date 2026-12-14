@@ -22,6 +22,7 @@ describe("クレデンシャル個別追加・更新 API (createCredential / upd
         updatedAt: Date.now(),
       });
       userId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "test_user_uid",
@@ -110,6 +111,7 @@ describe("クレデンシャル個別追加・更新 API (createCredential / upd
         updatedAt: Date.now(),
       });
       userId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "test_user_uid",

@@ -963,12 +963,115 @@ describe("useRecordForm", () => {
       expect(result.current.values.credentials[0]!.id).toBeDefined();
       expect(typeof result.current.values.credentials[0]!.id).toBe("string");
     });
+
+    describe("デフォルト共有設定 (defaultOwnerType) の同期と下書き保護", () => {
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      it("新規登録モードで未編集の場合、initialValues.ownerType の変化に追従して isDirty を false に保つこと", () => {
+        const { result, rerender } = renderHook(
+          ({ ownerType }: { ownerType: "user" | "family" }) =>
+            useRecordForm({ ownerType }),
+          { initialProps: { ownerType: "user" as "user" | "family" } },
+        );
+
+        expect(result.current.values.ownerType).toBe("user");
+        expect(result.current.isDirty).toBe(false);
+
+        rerender({ ownerType: "family" });
+
+        expect(result.current.values.ownerType).toBe("family");
+        expect(result.current.isDirty).toBe(false);
+      });
+
+      it("ユーザーが既にフォームを編集している場合、initialValues.ownerType の変化で上書きしないこと", () => {
+        const { result, rerender } = renderHook(
+          ({ ownerType }: { ownerType: "user" | "family" }) =>
+            useRecordForm({ ownerType }),
+          { initialProps: { ownerType: "user" as "user" | "family" } },
+        );
+
+        act(() => {
+          result.current.updateTitle("入力中のサービス");
+        });
+        expect(result.current.isDirty).toBe(true);
+
+        rerender({ ownerType: "family" });
+
+        expect(result.current.values.ownerType).toBe("user");
+        expect(result.current.values.title).toBe("入力中のサービス");
+      });
+
+      it("下書き復元済みの場合はデフォルト共有設定で上書きせず、discardDraft 時に最新のデフォルト共有設定へ戻ること", async () => {
+        mockMasterKey = {} as CryptoKey;
+        const authRecovery = await import("@/lib/auth-recovery");
+        vi.spyOn(authRecovery, "hasRecordDraft").mockReturnValue(true);
+        vi.spyOn(authRecovery, "loadRecordDraft").mockResolvedValue({
+          values: {
+            title: "復元されたサービス",
+            titleReading: "",
+            url: "",
+            ogpImage: "",
+            ogpDescription: "",
+            memo: "",
+            ownerType: "user",
+            tags: [],
+            credentials: [
+              {
+                id: "c1",
+                label: "",
+                loginId: "saved@example.com",
+                passwordHint: "",
+              },
+            ],
+          },
+        });
+
+        let hookResult!: ReturnType<
+          typeof renderHook<
+            ReturnType<typeof useRecordForm>,
+            { ownerType: "user" | "family" }
+          >
+        >;
+        await act(async () => {
+          hookResult = renderHook(
+            ({ ownerType }: { ownerType: "user" | "family" }) =>
+              useRecordForm({ ownerType }, undefined, "draft-default-owner"),
+            { initialProps: { ownerType: "user" as "user" | "family" } },
+          );
+          await Promise.resolve();
+        });
+
+        expect(hookResult.result.current.values.title).toBe(
+          "復元されたサービス",
+        );
+        expect(hookResult.result.current.values.ownerType).toBe("user");
+
+        // アカウントのデフォルト共有設定が "family" に遅れて解決・変化しても復元済み下書きを維持
+        await act(async () => {
+          hookResult.rerender({ ownerType: "family" });
+        });
+        expect(hookResult.result.current.values.ownerType).toBe("user");
+        expect(hookResult.result.current.values.title).toBe(
+          "復元されたサービス",
+        );
+
+        // 下書きを破棄すると現在のデフォルト共有設定 ("family") に戻り、isDirty は false になること
+        act(() => {
+          hookResult.result.current.discardDraft();
+        });
+        expect(hookResult.result.current.values.ownerType).toBe("family");
+        expect(hookResult.result.current.values.title).toBe("");
+        expect(hookResult.result.current.isDirty).toBe(false);
+      });
+    });
   });
 
   describe("NewRecordComponent (拡張機能からの accountId 引き継ぎ・誤保存防止ガード)", () => {
     const accountsList = [
-      { _id: "acc_A", displayName: "アカウントA" },
-      { _id: "acc_B", displayName: "アカウントB" },
+      { _id: "acc_A", displayName: "アカウントA", defaultOwnerType: "user" },
+      { _id: "acc_B", displayName: "アカウントB", defaultOwnerType: "family" },
     ] as AccountContextValue["accounts"];
 
     beforeEach(() => {
@@ -1217,6 +1320,61 @@ describe("useRecordForm", () => {
       });
 
       expect(screen.queryByRole("alert")).toBeNull();
+    });
+
+    it("defaultOwnerType='family' のアカウント、または ?accountId=acc_B 切り替え後の登録時に ownerType: 'family' が初期適用・送信されること", async () => {
+      const { Route } = await import("@/routes/(app)/records/new");
+      const NewRecordComponent = (
+        Route as unknown as { options: { component: React.ComponentType } }
+      ).options.component;
+
+      mockSearchParams = {
+        title: "Family Default Service",
+        accountId: "acc_B",
+      };
+
+      const switchAccountMock = vi.fn().mockResolvedValue(undefined);
+      const { rerender } = render(
+        <AccountContext.Provider
+          value={createAccountContext({
+            activeAccountId: "acc_A" as never,
+            switchAccount: switchAccountMock,
+          })}
+        >
+          <NewRecordComponent />
+        </AccountContext.Provider>,
+      );
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      // switchAccount("acc_B") 解決後に activeAccount が acc_B ("family") になる
+      await act(async () => {
+        rerender(
+          <AccountContext.Provider
+            value={createAccountContext({
+              activeAccountId: "acc_B" as never,
+              switchAccount: switchAccountMock,
+            })}
+          >
+            <NewRecordComponent />
+          </AccountContext.Provider>,
+        );
+      });
+
+      await act(async () => {
+        fireEvent.submit(screen.getByTestId("record-form"));
+      });
+
+      expect(mockCreateRecord).toHaveBeenCalledTimes(1);
+      expect(mockCreateRecord).toHaveBeenCalledWith(
+        expect.objectContaining({
+          accountId: "acc_B",
+          title: "Family Default Service",
+          ownerType: "family",
+        }),
+      );
     });
 
     it("クエリパラメータで loginId=1 や accountId 等が数値として渡された場合でも newRecordSearchSchema で型エラーにならず文字列として受理されること", async () => {

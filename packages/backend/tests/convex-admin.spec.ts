@@ -83,6 +83,7 @@ describe("Convex Admin API & System Admin Authorization", () => {
       // データをシード
       await t.run(async (ctx) => {
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "user_1",
           email: "user1@example.com",
           familyRole: "viewer",
@@ -186,6 +187,7 @@ describe("Convex Admin API & System Admin Authorization", () => {
         });
 
         await ctx.db.insert("users", {
+          defaultOwnerType: "user",
           userId: "user_sato",
           email: "sato@example.com",
           displayName: "佐藤 次郎",

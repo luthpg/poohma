@@ -46,7 +46,7 @@ poohma/
 | `packages/backend`         | Convex BaaS バックエンド（スキーマ、関数、RLS、admin API、Preview 構築、Local Convex Docker 実行）                                                            | Convex, convex-helpers, convex-test, Docker, TypeScript                               |
 | `packages/shared`          | 共通バリデーションスキーマ、microCMS 自動生成スキーマ型（`@poohma/shared/microcms`）、URL検証（SSRF対策）、メール定義                                         | Zod, microcms-typegen, React Email, ipaddr.js, TypeScript                             |
 | `packages/knowledge-tools` | AI開発支援、Doc-Sync、参照整合性検証ツール                                                                                                                    | TypeScript, simple-git                                                                |
-| `workers/backup`           | Convex Cloud からの定期データエクスポートおよび Cloudflare R2 へのアーカイブ保存                                                                              | Cloudflare Workers, Cloudflare R2, Wrangler, Fetch                                    |
+| `workers/backup`           | Convex Cloud からの定期データエクスポートおよび Cloudflare R2 へのアーカイブ保存                                                                              | Cloudflare Workers, Cloudflare R2, Cloudflare CLI (cf), Vite, Fetch                   |
 
 ---
 
@@ -86,7 +86,7 @@ poohma/
 - `auditLogs.ts`: 監査ログ書き込みヘルパー（`logAuditEvent` 関数）および監査ログCSVエクスポート用クエリ（`exportFamilyAuditLogs`、年指定・全期間、JST期間計算、IDOR防止）。
 - `records.ts`: サービスレコード CRUD、検索（半角・全角スペース区切りの複数単語による横断 AND 検索、NFKC正規化による表記揺れ吸収、読み仮名・URL・タグ名・メモ・ID横断検索）、タグ、一括操作（共有/解除/個別管理者一括設定 `bulkSetRecordAdmin`/一括アーカイブ `bulkArchiveRecords`/一括利用再開 `bulkUnarchiveRecords`）、アーカイブと利用再開（`archiveRecord`, `unarchiveRecord`, `archiveStatus` フィルター）、同時編集セッション管理（`recordEditingSessions`、1分cron上限500件バッチ自動削除）、`updateRecord` revision方式楽観的ロック競合防止（FR-REC-15）、**監査ログ記録**（RECORD_CREATE/UPDATE/DELETE/HINT_VIEW/SHARE_SETTING_CHANGED/ADMIN_CHANGED/RECORD_ARCHIVE/RECORD_UNARCHIVE → `auditLogs` テーブル）、`getFamilyAuditLogs`/`getRecordAuditLogs`/`getStaleRecords`、ページネーション対応クエリ（`getRecordsPaginated`）、監査ログ自動クリーンアップ（3年/1095日保持、閲覧ログは180日保持cron）
 - `families.ts`: 家族グループ、家族招待（`familyInvites`）、参加申請（`joinRequests`、保留中申請取得 `getPendingRequests`）、家族移行（`familyMigrations`、action 必須化、参加コミット時の有効申請必須再検証・消費）、パスコードローテーション、メンバーロール変更（`updateMemberRole`）、メンバーキック・データ持ち出し（`pendingExportVaults`、キック時の対象アカウント参加申請物理削除・同一UID別アカウント申請保護・未完了移行の即時失効）
-- `users.ts`: ユーザー同期、アカウント作成・切り替え・削除、メール通知設定更新（`updateEmailNotificationSettings`）、ログイン履歴記録、SSR用ユーザー/アカウント（family暗号化メタデータ含む）取得
+- `users.ts`: ユーザー同期、アカウント作成・切り替え・削除、メール通知設定更新（`updateEmailNotificationSettings`）、デフォルト共有設定更新（`updateDefaultOwnerType`）、ログイン履歴記録、SSR用ユーザー/アカウント（family暗号化メタデータ含む）取得
 - `contacts.ts`: お問い合わせ受付（`createContact` mutation）、Honeypot スパム防御、多層レート制限（①Convex公式 `@convex-dev/rate-limiter` トークンバケット ＋ ②同一メール短時間連投制限 `by_email_createdAt`）、管理者メール通知（`sendNotificationEmail` internalAction、`ADMIN_EMAIL` 宛て Resend 送信、replyTo: 問い合わせ者メール）
 - `extensionAuth.ts`: Chrome 拡張機能連携用の短命同期コード発行（`issueSyncToken`）・検証引き換え（`redeemSyncToken`、全サブアカウント一覧 `accounts`、家族暗号メタデータ、および `customToken` のバックチャネル返却、Zero Token Exposure、Single-Use即時物理削除）、拡張機能セッション暗号メタデータ同期（`getSessionState`、パスコード変更後のRe-wrap自動追従）、期限切れコード定期パージ（`cleanupExpiredSyncCodes`）
 - `recovery.ts`: リカバリーキット検証、2段階復元（メールOTP発行・検証、マスターキー再ラップ）
@@ -179,16 +179,17 @@ flowchart TD
 
 ## 5. 主要な Source of Truth
 
-| 領域                            | Source of Truth                                                         |
-| ------------------------------- | ----------------------------------------------------------------------- |
-| DB スキーマ・インデックス       | `packages/backend/convex/schema.ts`                                     |
-| Convex 認証・認可基盤           | `packages/backend/convex/customBuilders.ts`                             |
-| レコード単位アクセス制御 (RLS)  | `packages/backend/convex/rls.ts`                                        |
-| E2EE 暗号化・鍵導出アルゴリズム | `packages/crypto/src/index.ts`                                          |
-| 脅威モデル・セキュリティ境界    | `.docs/security/threat-model.md`                                        |
-| 人間向け正規仕様・詳細設計      | `.docs/requirements.md`, `.docs/code-design.md`                         |
-| E2E テスト・自動テスト戦略      | `.docs/code-design.md`, `.ai/testing.md`                                |
-| microCMS コンテンツスキーマ型   | `packages/shared/src/types/microcms.d.ts` (`microcms-typegen` 自動生成) |
+| 領域                            | Source of Truth                                                                                                                                                |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DB スキーマ・インデックス       | `packages/backend/convex/schema.ts`                                                                                                                            |
+| Convex 認証・認可基盤           | `packages/backend/convex/customBuilders.ts`                                                                                                                    |
+| レコード単位アクセス制御 (RLS)  | `packages/backend/convex/rls.ts`                                                                                                                               |
+| E2EE 暗号化・鍵導出アルゴリズム | `packages/crypto/src/index.ts`                                                                                                                                 |
+| 脅威モデル・セキュリティ境界    | `.docs/security/threat-model.md`                                                                                                                               |
+| 人間向け正規仕様・詳細設計      | `.docs/requirements.md`, `.docs/code-design.md`                                                                                                                |
+| E2E テスト・自動テスト戦略      | `.docs/code-design.md`, `.ai/testing.md`                                                                                                                       |
+| microCMS コンテンツスキーマ型   | `packages/shared/src/types/microcms.d.ts` (`microcms-typegen` 自動生成)                                                                                        |
+| Cloudflare Workers 設定・型定義 | `apps/admin/cloudflare.config.ts`, `workers/backup/cloudflare.config.ts`（`cf workers types` で `.cloudflare/types/index.d.ts` を自動生成・`.gitignore` 対象） |
 
 ---
 
@@ -208,3 +209,6 @@ flowchart TD
   - `apps/web/src/services/auth.functions.ts`, `firebase-admin.server.ts`, `useConvexFirebaseAuth.ts`, `AccountProvider.tsx`
 - **microCMS スキーマ変更時**:
   - 管理画面で API スキーマを変更した際は、`pnpm run typegen:cms` を実行して `packages/shared/src/types/microcms.d.ts` を再生成し、`pnpm run check:cms` で整合性を検証する（自動生成ファイルは Biome フォーマット対象外とする）
+- **Cloudflare Workers 設定（`cloudflare.config.ts`）変更時**:
+  - `apps/admin/cloudflare.config.ts` または `workers/backup/cloudflare.config.ts` を変更した際は、`pnpm run typegen:cf`（各パッケージの `cf workers types`）で `.cloudflare/types/index.d.ts` を再生成する
+  - `.cloudflare/` は `.gitignore` 対象であり Git 管理しないため、CI およびローカルの `pnpm typecheck` / `pnpm build` 実行時は `turbo.json` の `dependsOn: ["typegen", ...]` により自動で先行生成される

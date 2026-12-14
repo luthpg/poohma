@@ -21,6 +21,7 @@ describe("拡張機能連携認証 API (extensionAuth: issueSyncToken / redeemSy
         updatedAt: Date.now(),
       });
       userId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "firebase_uid_123",
@@ -83,6 +84,7 @@ describe("拡張機能連携認証 API (extensionAuth: issueSyncToken / redeemSy
 
     await t.run(async (ctx) => {
       await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "firebase_uid_456",
@@ -123,6 +125,7 @@ describe("拡張機能連携認証 API (extensionAuth: issueSyncToken / redeemSy
 
     await t.run(async (ctx) => {
       userId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "firebase_uid_expired",
@@ -167,6 +170,7 @@ describe("拡張機能連携認証 API (extensionAuth: issueSyncToken / redeemSy
 
     await t.run(async (ctx) => {
       accountAId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "multi_firebase_uid",
@@ -175,6 +179,7 @@ describe("拡張機能連携認証 API (extensionAuth: issueSyncToken / redeemSy
         updatedAt: Date.now(),
       });
       accountBId = await ctx.db.insert("users", {
+        defaultOwnerType: "user",
         createdAt: Date.now(),
         familyRole: "admin",
         userId: "multi_firebase_uid",
