@@ -47,7 +47,7 @@ Chrome 拡張機能（Manifest V3, WXT, React 19, Side Panel / Popup / Backgroun
 ### URL 照合の非対称スキーム安全性と PSL 境界内 ID 入力
 
 - **NG**: `exact` のみ許可して `www.` や同一 eTLD+1 サブドメインで入力拒否する、または `https:` 登録を `http:` サイトへ許可（SSL Stripping 漏洩）、あるいは eTLD+1 外の曖昧一致を許す。
-- **OK**: `isCompatibleProtocol` で同一スキームおよび **保存 `http:` → 閲覧 `https:` 昇格のみ許可**（逆は厳格遮断）。`www.` 吸収の `exact` と `tldts`（`allowPrivateDomains: true`）による同一 eTLD+1 `related` を入力許可し、`none` はボタン `disabled`、Tier 2/3 は「関連ドメイン」バッジを明示する。
+- **OK**: `isCompatibleProtocol` で同一スキームおよび **保存 `http:` → 閲覧 `https:` 昇格のみ許可**（逆は厳格遮断）。`www.` 吸収の `exact` と `tldts`（`allowPrivateDomains: true`）による同一 eTLD+1 `related` を入力許可し、`none` はボタン `disabled`、Tier 2/3 は「関連ドメイン」バッジを明示する。なお 1 レコード複数 URL 化は DB・UI・CSV・下書き全体への波及とパスワード使い回し助長懸念があるため見送り、同一ドメイン系サブドメイン課題は本 PSL 照合で解く（KISS 原則）。
 - **参照**: `packages/shared/src/utils/url-matcher.ts`, `apps/extension/tests/url-matching.spec.ts`
 
 ### Web アプリとのデザインシステム・安全機構の調和

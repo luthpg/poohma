@@ -6,7 +6,7 @@
 
 - **平文非送信・非保存**: パスワードヒント・家族パスコード・マスターキーの平文をサーバーへ送信・保存しない（暗号化・復号はブラウザ Web Crypto API で完結）。メタデータ（サービス名・URL・メモ・タグ・ログインID）は意図的に平文保存。
 - **DEK エンベロープ暗号化必須**: すべてのヒント暗号化・復号は DEK（AES-GCM 256）経由を必須とし、マスターキー直接暗号化へのフォールバック禁止。
-- **クライアントメモリ限定 & 最小権限**: マスターキーは `PasscodeProvider` の揮発性メモリのみ保持（Storage 永続化禁止）。読み取り専用復号（`PasscodeProvider.decryptHint` 等）は `unwrapDEK(..., false)` で `extractable: false` にする。
+- **クライアントメモリ限定 & 最小権限**: マスターキーは `PasscodeProvider` の揮発性メモリのみ保持（マスターキー・家族パスコード平文ともにブラウザ Storage 永続化禁止）。読み取り専用復号（`PasscodeProvider.decryptHint` 等）は `unwrapDEK(..., false)` で `extractable: false` にする。
 - **WebAuthn PRF スコープ**: ローカル IndexedDB 内の家族パスコード暗号化保存のみに使用（サーバー認証・マスターキー直接導出には関与しない）。
 - **KDF 後方互換**: `packages/crypto/src/index.ts` の `KDF_VERSIONS` は**追記のみ**（既存バージョン変更・削除厳禁）。復号時はファミリー記録の `kdfIterations` / `cryptoVersion` を動的適用（未設定時デフォルト `300_000` / `version: 1`）。
 

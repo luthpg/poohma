@@ -28,11 +28,6 @@ Web / Admin フロントエンド（React 19, TanStack Start/Router, Tailwind CS
 - **OK**: URL の `accountId` は初回マウント時の `switchAccount` トリガーのみに使い、保存先は暗号鍵コンテキストと同一の `activeAccountId` に統一。初期解決完了まで送信・`autoUnlock` を待機し、対象不存在時はエラー表示して明示承認までブロックする。
 - **参照**: `apps/web/src/routes/(app)/records/new.tsx`
 
-### 安易な `as unknown as Type` 二重キャストの禁止
-
-- **NG**: JSON インポート等の型不一致を原因究明せず `as unknown as TargetType` で黙らせる。
-- **OK**: 明示的型注釈（`const data: TargetType[] = ...`）または `satisfies` を使い、不整合があれば型定義・データ側を是正する。
-
 ### React Hooks の条件付き実行と権限セクションの分離
 
 - **NG**: コンポーネント冒頭で `if (!isAdmin) return <Skeleton />` の後にフックを呼ぶ（Rules of Hooks 違反）、または非管理者でも全クエリを常時購読させる。
@@ -50,8 +45,8 @@ Web / Admin フロントエンド（React 19, TanStack Start/Router, Tailwind CS
 
 ### オンボーディング・ガイドツアー（Driver.js）の制御の罠
 
-- **NG**: `allowClose: true` での背景誤クリック離脱、UI 操作必須ステップでの「次へ」表示、`popover.nextButton.addEventListener`（Driver.js キャプチャフェーズで握りつぶされる）、単一ステップでの `isLastStep()` 完了誤認、URL クエリ（`?onboarding=guide`）未消費による無限ループ、スキップ直後のキャッシュ遅延によるモーダル再発火。
-- **OK**: (1) `allowClose: false`、(2) 必須操作ステップは `showButtons: ["previous", "close"]`、(3) 公式コールバック（`onDoneClick`/`onPrevClick`/`onCloseClick`）使用、(4) 単一ステップのサブアクション化は `onPopoverRender` で `disabled` 解除・完了判定は明示フラグのみ、(5) クエリ検知直後に `clearOnboardingQuery()`、(6) ローカル `phase === "completed"` を SSoT として自動起動を即時抑止。
+- **NG**: `allowClose: true` での背景誤クリック離脱、UI 操作必須ステップでの「次へ」表示、`popover.nextButton.addEventListener`（Driver.js キャプチャフェーズで握りつぶされる）、単一ステップでの `isLastStep()` 完了誤認、明示クエリ復帰時の `needsOnboarding` ガードによる再開拒絶、URL クエリ（`?onboarding=guide`）未消費による無限ループ、スキップ直後のキャッシュ遅延によるモーダル再発火。
+- **OK**: (1) `allowClose: false`、(2) 必須操作ステップは `showButtons: ["previous", "close"]`、(3) 公式コールバック（`onDoneClick`/`onPrevClick`/`onCloseClick`）使用、(4) 単一ステップのサブアクション化は `onPopoverRender` で `disabled` 解除・完了判定は明示フラグのみ、(5) クエリ検知直後に `clearOnboardingQuery()`、(6) 自動起動はローカル `phase === "completed"` を SSoT として即時抑止するが、`?onboarding=part2` / `modal` 等の明示クエリ復帰時は未完了フラグ（`needsOnboarding`）でブロックせず起動する。
 
 ### ワンタイム nonce 画面のリロード・ブラウザバック時のエラー露出
 
@@ -61,6 +56,7 @@ Web / Admin フロントエンド（React 19, TanStack Start/Router, Tailwind CS
 
 ### CSS / モバイル / iOS Safari・PWA 固有の罠
 
+- **固定フッター & セーフエリア**: 主要アクション群は画面下部固定フッターに統一し、iOS ホームバー干渉を防ぐセーフエリア余白（`pb-[env(safe-area-inset-bottom)]` 等）を確保する。
 - **ネガティブマージン横揺れ**: 親のパディング（`p-4 sm:p-6`）とブレークポイントを必ず一致させる（`-mx-4 sm:-mx-6 px-4 sm:px-6`）。
 - **最外層 `overflow-x-hidden` 禁止**: `overflow-y: auto` 化により `window.scrollY` が動かず `useScrollHeader` が停止する。横スクロール抑制はテーブル等の局所 `<div className="overflow-x-auto">` で行う。
 - **iOS 自動ズーム防止**: `<input>` / `<textarea>` はモバイルで必ず `text-base`（16px）以上（デスクトップ縮小は `text-base md:text-sm`）。

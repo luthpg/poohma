@@ -2,10 +2,10 @@
 
 Biome、環境変数、CSP、Google Picker、ドキュメント記述規約における落とし穴。
 
-### Biome の Markdown 非対応
+### Biome の Markdown 非対応と `.cloudflare` 除外
 
-- **NG**: `pnpm check` で `.ai/*.md` / `.docs/*.md` の整形やリンク切れを検証できたと思い込む。
-- **OK**: Biome 2.x は Markdown をチェックしない。参照整合性は `pnpm check:knowledge` で検証する。
+- **NG**: `pnpm check` で `.ai/*.md` / `.docs/*.md` の整形やリンク切れを検証できたと思い込む、または `vcs.useIgnoreFile: false` のパッケージで `.cloudflare` 生成型に Biome が干渉する。
+- **OK**: Biome 2.x は Markdown をチェックしないため参照整合性は `pnpm check:knowledge` で検証する。`workers/backup/biome.json` 等で `vcs.useIgnoreFile: false` を使う場合は `files.includes` に `"!.cloudflare"` を明示除外する。
 
 ### 環境変数追加時の CI 設定更新漏れ
 
