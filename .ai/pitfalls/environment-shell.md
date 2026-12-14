@@ -6,10 +6,11 @@ PowerShell 7（pwsh / Windows）および Node.js / pnpm 実行環境におけ�
 
 - **OK**: PowerShell 7 は `cmd1 && cmd2` に対応。`(app)` や `$id` を含むパスは必ずシングルクォートで囲む（例: `git add 'apps/web/src/routes/(app)/records/$id.tsx'`）。
 
-### 日本語文字化け・UTF-8 BOM 混入・`@" ... "@` ベル文字化事故
+### 日本語コミットメッセージ・PR 本文の文字化け・BOM 混入・`@" ... "@` ベル文字化事故
 
-- **NG**: `-m` / `--body` 直接渡し、パイプライン（`|`）、`[System.Text.Encoding]::UTF8`（BOM 付与）、**ダブルクォートヒアドキュメント（`@" ... "@`）**（`` `a `` がベル文字 `0x07` に化け `` `apps `` が `◆pps` に破壊される）。
-- **OK**: 必ず **シングルクォートヒアドキュメント（`@' ... '@`）＋ BOM なし UTF-8（`New-Object System.Text.UTF8Encoding $false`）の一時ファイル** 経由で実行する。
+- **適用範囲**: 日本語のコミットメッセージ・PR 本文・PR コメントを `git` / `gh` に渡す場合（通常の PowerShell コマンドやパイプライン全般には適用しない）。
+- **NG**: `git commit -m` / `gh pr create --body` 等への直接渡し、標準入力パイプライン（`|`）での日本語テキスト渡し、`[System.Text.Encoding]::UTF8`（BOM 付与）、**ダブルクォートヒアドキュメント（`@" ... "@`）**（`` `a `` がベル文字 `0x07` に化け `` `apps `` が `◆pps` に破壊される）。
+- **OK**: `git` / `gh` へ日本語テキストを渡す際は、**シングルクォートヒアドキュメント（`@' ... '@`）＋ BOM なし UTF-8（`New-Object System.Text.UTF8Encoding $false`）の一時ファイル**（`-F` / `--body-file`）経由で実行する。
 - **参照**: `.agents/skills/pr-and-git-workflow/SKILL.md`
 
 ### Playwright `open` CLI と Web サーバーのライフサイクル分離

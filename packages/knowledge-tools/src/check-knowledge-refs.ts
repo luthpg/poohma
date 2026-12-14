@@ -41,15 +41,12 @@ function isPathGitIgnored(relativePath: string): boolean {
   }
 }
 
-// Markdownファイルを再帰的に走査（pnpm外部スキルやgitignore対象を除外）
+// Markdownファイルを再帰的に走査（.gitignore対象・外部pnpm-*スキル等を除外）
 function getMarkdownFiles(dir: string): string[] {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   const files: string[] = [];
 
   for (const entry of entries) {
-    if (entry.name.startsWith("pnpm-")) {
-      continue;
-    }
     const fullPath = path.join(dir, entry.name);
     const relPath = path.relative(ROOT_DIR, fullPath);
     if (entry.isDirectory()) {

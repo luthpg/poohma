@@ -34,7 +34,7 @@
 
 ### 5. ログアウト制御と多タブ同期
 
-- `localStorage.setItem("poohma_logout", ...)` をセットし、`await logout()`（Cookie削除）を先に完了してから `await signOut(auth)`。他タブは `window.addEventListener("storage", ...)` で即時未認証化。
+- `localStorage.setItem("poohma_logout", ...)` をセットし、`await logout()`（Cookie削除）を実行した上で、失敗時も `try / finally` で捕捉して必ず `await signOut(auth)` を完了させる（Firebase ユーザー残存による再読込時の自動復元を防止）。他タブは `window.addEventListener("storage", ...)` で即時未認証化。
 - **参照**: `apps/web/src/hooks/useConvexFirebaseAuth.ts`
 
 ### 6. アカウント切替時の状態・キャッシュ破棄

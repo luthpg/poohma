@@ -10,7 +10,7 @@ PoohMa における Git コミット・PR 作成・追加対応報告の標準�
 
 ## 1. ブランチ運用ルール
 
-- **`main` への直接コミット・直接プッシュ厳禁**。
+- **`main` への直接コミット・直接プッシュ厳禁**。PR は必ずレビューおよび CI の両方が通過してからマージする。
 - 作業開始時は必ず `origin/main` から最新を取得してトピックブランチを作成する：
   - 命名規則: `<type>/<short-kebab-description>`（例: `feat/issue-151-quick-scope-filter`, `fix/extension-login-id`, `chore/ai-knowledge-token-optimization`）
 - コミット前に必ず対象変更に応じた検証（`pnpm verify` / `pnpm test:e2e:local` / `pnpm lint:workflows` / `pnpm check:doc-sync` / `pnpm check:knowledge`）を通過させる。
