@@ -259,10 +259,13 @@ test.describe("認証済みルートのアクセス検証", () => {
       await expect(resetPersonalBtn).toBeVisible({ timeout: 15000 });
       if ((await resetPersonalBtn.getAttribute("data-state")) !== "on") {
         await resetPersonalBtn.click();
+        await expect(
+          page.getByText("デフォルト共有設定を更新しました"),
+        ).toBeVisible({ timeout: 10000 });
+        await expect(resetPersonalBtn).toBeEnabled({ timeout: 10000 });
         await expect(resetPersonalBtn).toHaveAttribute("data-state", "on", {
           timeout: 10000,
         });
-        await expect(resetPersonalBtn).toBeEnabled({ timeout: 10000 });
       }
     }
   });
