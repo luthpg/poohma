@@ -32,7 +32,7 @@ const RULES: Rule[] = [
   {
     name: "暗号化・鍵階層・E2EE",
     pattern:
-      /^(packages\/crypto\/src\/.*|apps\/web\/src\/(lib\/crypto|features\/e2ee)\/.*|apps\/web\/src\/components\/Passcode.*)$/,
+      /^(packages\/crypto\/src\/.*|apps\/web\/src\/lib\/(biometric|recovery-kit)\.ts|apps\/web\/src\/components\/Passcode.*)$/,
     level: "REQUIRED",
     docs: [
       ".docs/code-design.md",
@@ -47,7 +47,7 @@ const RULES: Rule[] = [
   {
     name: "認証イベント・セッション・ログイン",
     pattern:
-      /^(apps\/web\/src\/(features\/auth\/.*|services\/auth.*)|packages\/backend\/convex\/auth\/.*|apps\/web\/src\/routes\/\(auth\)\/.*)$/,
+      /^(apps\/web\/src\/services\/auth.*|apps\/web\/src\/hooks\/useConvexFirebaseAuth\.ts|apps\/web\/src\/components\/AuthProvider\.tsx|packages\/backend\/convex\/auth\.config\.ts)$/,
     level: "REQUIRED",
     docs: [
       ".docs/code-design.md",
@@ -66,9 +66,23 @@ const RULES: Rule[] = [
       ".docs/features.md",
       ".docs/requirements.md",
       ".docs/DESIGN.md",
-      ".ai/pitfalls/ui-and-misc.md",
+      ".ai/pitfalls/frontend-react.md",
     ],
     description: "画面構成、ボタン配置、ユーザー操作フロー、UX要件",
+  },
+  {
+    name: "Chrome 拡張機能",
+    pattern: /^apps\/extension\/(entrypoints|components|lib)\/.*$/,
+    level: "CHECK_IF_SPEC_CHANGED",
+    docs: [".docs/features.md", ".ai/pitfalls/extension.md"],
+    description: "拡張機能 UI・認証連携・フォーム解析・URL照合",
+  },
+  {
+    name: "バックアップワーカー",
+    pattern: /^workers\/backup\/src\/.*$/,
+    level: "CHECK_IF_SPEC_CHANGED",
+    docs: [".ai/architecture.md"],
+    description: "Cloudflare Workers + R2 バックアップ構成",
   },
   {
     name: "CI/CD ワークフロー",
@@ -80,7 +94,7 @@ const RULES: Rule[] = [
   {
     name: "テスト・E2E",
     pattern:
-      /^(apps\/web\/(tests|e2e)\/.*|packages\/backend\/tests\/.*|.*vitest.*|.*playwright.*)$/,
+      /^(apps\/(web|extension)\/(tests|e2e)\/.*|packages\/backend\/tests\/.*|.*vitest.*|.*playwright.*)$/,
     level: "CHECK_IF_SPEC_CHANGED",
     docs: [".ai/testing.md", ".ai/pitfalls/e2e-testing.md"],
     description: "テスト構造、E2Eテストケース、テストハーネス",

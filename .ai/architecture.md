@@ -23,8 +23,9 @@ poohma/
 │   │   ├── docker-compose.local.yml # ローカル Self-hosted Convex Docker 構成
 │   │   ├── scripts/       # setup-preview, setup-local-convex, stop-local-convex, export-demo-records
 │   │   └── tests/         # バックエンド結合テスト (convex-test)
+│   ├── crypto/            # @poohma/crypto (E2EE 暗号・KDF コア)
 │   ├── shared/            # @poohma/shared (共通モジュール・部品)
-│   │   └── src/           # schemas, url-safety, index-group, emails
+│   │   └── src/           # schemas, url-safety, url-matcher, index-group, emails
 │   └── knowledge-tools/   # @poohma/knowledge-tools (AI運用・品質ゲート)
 ├── workers/
 │   └── backup/            # @poohma/backup (Cloudflare Workers + R2 定期自動バックアップ)
@@ -44,6 +45,7 @@ poohma/
 | `apps/extension`           | Chrome 拡張機能（閲覧中サイトのアカウント参照・パスコード解除・ヒント復号・自動入力支援）                                                                     | WXT, Manifest V3, React 19, Tailwind CSS v4, Web Crypto API                           |
 | `apps/admin`               | 管理者コンソール（お問い合わせ対応、統計KPI、ユーザー/ファミリー照会、全6外接APIヘルス・Quota監視、Convex全環境合算リソース逼迫度モニタリング、システム監査） | React 19, TanStack Start, Cloudflare Workers/Vite Plugin, cmdk, Geist Fonts           |
 | `packages/backend`         | Convex BaaS バックエンド（スキーマ、関数、RLS、admin API、Preview 構築、Local Convex Docker 実行）                                                            | Convex, convex-helpers, convex-test, Docker, TypeScript                               |
+| `packages/crypto`          | Web Crypto API ベースの E2EE 暗号化・復号・DEK/MasterKey ラップ・PBKDF2 鍵導出コア                                                                            | Web Crypto API, TypeScript                                                            |
 | `packages/shared`          | 共通バリデーションスキーマ、microCMS 自動生成スキーマ型（`@poohma/shared/microcms`）、URL検証（SSRF対策）、メール定義                                         | Zod, microcms-typegen, React Email, ipaddr.js, TypeScript                             |
 | `packages/knowledge-tools` | AI開発支援、Doc-Sync、参照整合性検証ツール                                                                                                                    | TypeScript, simple-git                                                                |
 | `workers/backup`           | Convex Cloud からの定期データエクスポートおよび Cloudflare R2 へのアーカイブ保存                                                                              | Cloudflare Workers, Cloudflare R2, Cloudflare CLI (cf), Vite, Fetch                   |
@@ -73,9 +75,9 @@ poohma/
     - `fetchNewsListServer`, `fetchNewsDetailServer`: `info` エンドポイント（`Info` 型）でお知らせ一覧・詳細取得
   - `cms.queries.ts`: TanStack Query の `queryOptions` ラッパー（`cmsQueries.newsList()`, `cmsQueries.newsDetail(id)` 等）
 - **Lib & Utils**:
-  - `crypto.ts`: Web Crypto API による E2EE（AES-GCM, PBKDF2, DEK/MasterKey ラップ/アンラップ）
-  - `biometric.ts`: WebAuthn PRF 拡張による生体認証連携
-  - `recovery-kit.ts`: リカバリーキット発行・PDF 生成・2段階復元
+  - `@poohma/crypto` (`packages/crypto/src/index.ts`): Web Crypto API による E2EE（AES-GCM, PBKDF2, DEK/MasterKey ラップ/アンラップ）
+  - `apps/web/src/lib/biometric.ts`: WebAuthn PRF 拡張による生体認証連携
+  - `apps/web/src/lib/recovery-kit.ts`: リカバリーキット発行・PDF 生成・2段階復元
 
 ### Backend (`packages/backend/convex`)
 
