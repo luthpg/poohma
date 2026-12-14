@@ -65,9 +65,7 @@ export default defineSchema({
     familyId: v.optional(v.id("families")),
     familyRole: v.union(v.literal("admin"), v.literal("viewer")),
     onboardingVersion: v.optional(v.number()),
-    defaultOwnerType: v.optional(
-      v.union(v.literal("user"), v.literal("family")),
-    ),
+    defaultOwnerType: v.union(v.literal("user"), v.literal("family")),
     emailNotificationSettings: v.optional(
       v.object({
         notifyRecordChanges: v.optional(v.boolean()),

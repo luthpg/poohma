@@ -166,6 +166,9 @@ test("authenticated user can create record", async () => {
     return await ctx.db.insert("users", {
       userId,
       email: "test@example.com",
+      familyRole: "admin",
+      defaultOwnerType: "user",
+      createdAt: Date.now(),
       updatedAt: Date.now(),
     });
   });
@@ -188,7 +191,7 @@ test("authenticated user can create record", async () => {
 PoohMa の仕様書（`code-design.md`, `security-model.md`, `requirements.md`）は多面的な構成（データモデル、フロー、API一覧、状態管理、セキュリティ境界）になっているため、コード変更時は以下のチェックリストでドキュメント全体を横断検索して整合性を確認する。
 
 1. **データモデル変更時**:
-   - `accountId` vs `userId` の所有関係やテーブル構造を変更した際は、`code-design.md` の「4.1 ER概要」「4.2 テーブル定義」と `.ai/domain.md` を更新する。
+   - `accountId` vs `userId` の所有関係やテーブル構造を変更した際は、`code-design.md` の「4.1 ER概要」「4.2 テーブル定義」、`.docs/architecture/data-model.md`、および `.ai/domain.md` を更新する。
 2. **API・関数変更時**:
    - Server Function や Convex 関数を追加・修正・削除した際は、`code-design.md` の「7. API設計」「7.6 Server Functions」表を更新する。
 3. **認証・セッション・ストレージ変更時**:
@@ -408,9 +411,11 @@ PoohMa はITリテラシーを問わず家族全員が利用するサービス�
 
 - 突合に必要な平文メタデータ（`stableId`, `title`, `url`, `memo`, `ownerType`, `adminEmails`, `tags`, `credentials.stableId/label/loginId/hasPasswordHint`）のみを取得。暗号化フィールド（密文・IV・DEK）は取得せず、帯域とクライアント負荷を最小化。
 
-### 3. E2EE整合性と空セル値保護
+### 3. E2EE整合性と空セル値保護・`OwnerType` 検証
 
 - **空セル値維持 (SKIP)**: CSV側のセルが空の場合は既存値を維持し、誤操作によるデータ消去を防止。
+- **新規行 `OwnerType` 解決と誤記エラー化 (`resolveCreateOwnerType`)**: 新規追加（`CREATE`）行で `OwnerType` が空欄・列省略の場合はアカウントの `defaultOwnerType` を適用し、`"user"` / `"family"`（前後空白・大小文字正規化後）以外の非空値は誤記による意図しない家族共有を防ぐため `ERROR` 行として確定対象から除外する。
+- **解析時コンテキスト整合性ガード**: 解析開始時の `(accountId, defaultOwnerType)` を保持し、解析中または解析後〜確定（`applyImportDiff`）前にアカウント切替や既定共有設定変更が発生した場合は古いプレビュー結果を破棄・反映中断して再解析を促す。
 - **PasswordHint の暗号化最適化**:
   - CSV側のヒントが空: 暗号化をスキップし既存暗号化データを維持（パスコード入力不要）。
   - CSV側に平文ヒントあり: パスコードマスターキーをアンロックし、`encryptHint` で再暗号化。

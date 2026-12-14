@@ -647,7 +647,7 @@ export const createRecord = familyBoundMutation({
     }
 
     const { user } = ctx;
-    const resolvedOwnerType = args.ownerType ?? user.defaultOwnerType ?? "user";
+    const resolvedOwnerType = args.ownerType ?? user.defaultOwnerType;
     const isFamily = resolvedOwnerType === "family";
     const sortKey = computeSortKey({
       titleReading: args.titleReading,
@@ -2062,8 +2062,7 @@ export const importRecords = familyBoundMutation({
           continue;
         }
 
-        const resolvedOwnerType =
-          record.ownerType ?? user.defaultOwnerType ?? "user";
+        const resolvedOwnerType = record.ownerType ?? user.defaultOwnerType;
         const isFamily = resolvedOwnerType === "family";
         const sortKey = computeSortKey({
           titleReading: record.titleReading,
@@ -2826,8 +2825,7 @@ export const applyImportDiff = familyBoundMutation({
         );
       }
 
-      const resolvedOwnerType =
-        item.ownerType ?? user.defaultOwnerType ?? "user";
+      const resolvedOwnerType = item.ownerType ?? user.defaultOwnerType;
       const isFamily = resolvedOwnerType === "family";
       const sortKey = computeSortKey({
         titleReading: item.titleReading,

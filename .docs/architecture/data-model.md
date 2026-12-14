@@ -47,7 +47,9 @@ erDiagram
         string displayName
         string photoURL
         id familyId
+        string familyRole
         number onboardingVersion
+        string defaultOwnerType
         number createdAt
         number updatedAt
     }
@@ -145,7 +147,7 @@ erDiagram
 
 - PoohMa 内の個別アカウント（PoohMa Account）を表すエンティティ。
 - 1つの Firebase 認証（同一の `userId: Firebase UID`）に対して、用途や所属家族ごとに複数の `users` レコードを作成可能（1:N）。
-- 各 `users` レコード（Account）が独立した主キー（`_id: Id<"users">`）、表示名（`displayName`）、所属家族ID（`familyId`）、およびオンボーディング進捗（`onboardingVersion`）を保持する。
+- 各 `users` レコード（Account）が独立した主キー（`_id: Id<"users">`）、表示名（`displayName`）、所属家族ID（`familyId`）、家族内ロール（`familyRole`: `"admin"` | `"viewer"`）、オンボーディング進捗（`onboardingVersion`）、および新規レコード作成・CSV新規追加（`OwnerType` 未指定）時のデフォルト共有設定（`defaultOwnerType`: `"user"` | `"family"`、作成時初期値 `"user"`）を保持する。
 - 1つの Account が同時に所属できる家族グループは1つ（`familyId` は単一値）であり、別家族に所属したい場合は新規 PoohMa Account を作成して切り替える運用モデルを採用している。
 
 ### SERVICE_RECORDS
