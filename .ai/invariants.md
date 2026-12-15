@@ -17,7 +17,7 @@
 - **IDOR 防止**: `resolveAccount` で `user.userId === identity.subject` を厳格検証し、他人の `accountId` は即時 `Unauthorized` 拒否。
 - **RLS 二層防御 (`packages/backend/convex/rls.ts`)**:
   - 閲覧（`requireContentAccess`）: 個人所有は本人のみ、家族共有は同一家族全員（`viewer` 含む）。
-  - 管理・編集・削除・一括操作・編集セッション（`requireAdminAccess`）: 個人所有は本人のみ、家族共有はファミリー管理者（`getEffectiveFamilyRole === "admin"`）または `record.admins` 保持者のみ。家族境界不一致は即時拒否し、一括操作（`bulkArchiveRecords` / `bulkUnarchiveRecords` / `deleteRecords` 等）では1件でも権限外または存在しない ID が含まれた場合は例外送出で全件ロールバック（All or Nothing）する。
+  - 管理・編集・削除・一括操作・編集セッション（`requireAdminAccess`）: 個人所有は本人のみ、家族共有はファミリー管理者（`getEffectiveFamilyRole === "admin"`）または `record.admins` 保持者のみ。家族境界不一致は即時拒否し、一括操作（`bulkArchiveRecords` / `bulkUnarchiveRecords` / `deleteRecords` 等）では1件でも権限外レコードが含まれた場合は例外送出で全件ロールバック（All or Nothing）する（削除済みの不在 ID は冪等スキップ）。
 - **マルチアカウント完全隔離**: 切替時に即座に前アカウントの `masterKey` 破棄・`clearQueryCache()`・`queryClient.invalidateQueries()` を実行して再ロック。
 - **長期ログイン SSoT**: 本体（SSoT）はブラウザ Firebase Auth（LOCAL 永続性）。`session` Cookie は SSR 補助キャッシュであり、Cookie 切れ（14日）のみでログアウト扱いにしてはならない（自動ローリング延長 `refreshSessionCookie`）。拡張機能も Refresh Token のみを SSoT とし、ワンタイム Custom Token は交換後即破棄。
 - **単一認証プロバイダー**: デプロイ環境ごとに信頼する Firebase プロジェクトは 1 つに限定（本番にステージングを混入禁止）。

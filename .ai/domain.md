@@ -46,7 +46,7 @@ PoohMa の主要エンティティ関係・状態遷移・整合性ルール（D
 ### 2.7 レコードアーカイブ (`isArchived`)
 
 - **フロー**: 利用中（`isArchived: false`）↔ アーカイブ済み（`isArchived: true`, `archivedAt: epoch ms`、`archiveRecord` / `bulkArchiveRecords` / `unarchiveRecord` / `bulkUnarchiveRecords`）→ 完全削除（`deleteRecord` / `deleteRecords`）。
-- **制約**: 実行は管理者（`isOwner` / `isAdmin`）のみ（UI では非管理者共有レコードを事前除外し、バックエンドの一括操作は1件でも権限外または存在しない ID が含まれれば例外送出で全件ロールバック）。`by_family_isArchived` で高速抽出、監査ログ `RECORD_ARCHIVE` / `RECORD_UNARCHIVE` を記録。
+- **制約**: 実行は管理者（`isOwner` / `isAdmin`）のみ（UI では非管理者共有レコードを事前除外し、バックエンドの一括操作は1件でも権限外レコードが含まれれば例外送出で全件ロールバック、削除済みの不在 ID は冪等スキップ）。`by_family_isArchived` で高速抽出、監査ログ `RECORD_ARCHIVE` / `RECORD_UNARCHIVE` を記録。
 
 ## 3. 所有権モデル (`ownerType`) & アクセス権マトリクス
 
@@ -92,7 +92,7 @@ UI・Zod・Convex・CSV で統一：`credentials` 最大 **10件**（`MAX_CREDEN
 ## 9. デモファミリー環境と定期リセット
 
 - **不変条件**: コホート間データ完全隔離、通常の手動承認フロー維持（デモ専用分岐をプロダクションへ入れない）、固定招待コード（`DEMO_INVITE_CODE`）を 2099年（`FAR_FUTURE_MS`）まで維持、GitHub Actions から `POST /resetDemoFamily`（`x-internal-secret` 定数時間比較）をリポジトリレス `curl` 実行。
-- **リセット順序**: ① `DEMO_FAMILY_ID` / `DEMO_ADMIN_USER_IDS` 照合でゲスト特定 → ② 共有レコード＋ゲスト個人レコード全消去（`pendingExportVaults` は作らない）→ ③ デモ家族の `viewLogs`（`familyId === DEMO_FAMILY_ID`）と、移行元または移行先がデモ家族のゲスト `familyMigrations` を削除 → ④ ゲストの `familyId` を `undefined` 化（メールなし）→ ⑤ `joinRequests` 整理（`approved`/`rejected` 全削除、`pending` は 48時間経過分のみ削除）→ ⑥ デモ家族・削除対象レコード・デモ管理者（他家族に紐づくログは除外）の `auditLogs` のみを削除後にリセット完了ログ1件記録 → ⑦ `demoRecords.json` から初期データ再投入 → ⑧ 固定以外の招待削除＆固定コード延長 → ⑨ 直近 10分以内の連続実行はクールダウンガードでスキップ。
+- **リセット順序**: ① `force` 未指定時は削除処理の前に直近10分以内のクールダウンを判定し、該当時は削除せず終了 → ② `DEMO_FAMILY_ID` / `DEMO_ADMIN_USER_IDS` 照合でゲスト特定 → ③ 共有レコード＋デモ家族所属の全メンバー（管理者含む）の個人レコード全消去（`pendingExportVaults` は新規作成せず、ゲストのデモ家族由来の既存 `pendingExportVaults` も削除）→ ④ デモ家族の `viewLogs`（`familyId === DEMO_FAMILY_ID`）と、移行元または移行先がデモ家族のゲスト `familyMigrations` を削除 → ⑤ ゲストの `familyId` を `undefined` 化（メールなし）→ ⑥ `joinRequests` 整理（`approved`/`rejected` 全削除、`pending` は 48時間経過分のみ削除）→ ⑦ デモ家族・削除対象レコード・デモ管理者（他家族に紐づくログは除外）の `auditLogs` のみを削除後にリセット完了ログ1件記録 → ⑧ `demoRecords.json` から初期データ再投入 → ⑨ 固定以外の招待削除＆固定コード延長。
 
 ## 10. メール通知設定 & 加入申請インジケーター
 
