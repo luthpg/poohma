@@ -1,89 +1,52 @@
 # PoohMa AI Knowledge Base (`.ai/`)
 
-PoohMa では、AI Agent が継続的に利用するプロジェクト固有の知識を `.ai/` ディレクトリに蓄積・管理しています。
+AI Agent がオンデマンドで参照するプロジェクト固有の圧縮知識ベース。
 
----
+## 1. 役割分担と Source of Truth 優先順位
 
-## 1. Knowledge Base の役割と位置付け
+- **`GEMINI.md`**: 常時ロードされる最小ガードレール・コマンド・ルーティング起点（100行以内）。
+- **`.ai/`**: AI 向けに圧縮・ドメイン分割された実践知識（各ファイル 200行以内目安）。
+- **`.agents/skills/`**: 定型作業（PR/Git操作、依存関係更新）の専門手順書。
+- **`.docs/`**: 人間向けの正規仕様・設計書・ADR・脅威モデル（必要セクションのみ部分参照）。
 
-- **`.docs/`**: 人間向けの正規仕様・要件定義・設計・脅威モデル。
-- **`.ai/`**: AI Agent 向けに整理・圧縮されたプロジェクト固有の知識（ドメイン構造、不変条件、落とし穴、アーキテクチャ）。
-- **`GEMINI.md`**: Gemini / Antigravity 固有の実行ルール・最重要不変原則（Core Guardrails）。
-
-> **Important**:
-> `.ai/` は `.docs/` の代替ではありません。`.docs/`、現在の実装、Git履歴、Issue/PR 等と矛盾する場合は、根拠のある最新情報を優先し、必要に応じて `.ai/` を更新してください。
-
----
+**矛盾時の優先順位**: (1) ユーザーの明示決定 ＞ (2) `.docs/security/threat-model.md` ＞ (3) 現行プロダクション実装 ＞ (4) `.docs/` 最新仕様 ＞ (5) Git履歴・Issue/PR ＞ (6) `.ai/` 既存記述
 
 ## 2. ディレクトリ構成
 
 ```text
 .ai/
-├── README.md               # 本ファイル（設計思想と運用ガイド）
-├── architecture.md         # システム構造、データフロー、主要Source of Truth
-├── invariants.md           # 絶対に破壊してはならない不変条件（暗号・認証・生エラー非露出）
-├── domain.md               # ドメイン相関、ライフサイクル、アクセス権マトリクス
-├── patterns.md             # PoohMa で実証された実装・調査パターン
-├── decisions.md            # 重要な設計判断とその背景
-├── testing.md              # テスト技法（convex-test, E2EE暗号テスト, E2E）
-├── workflows/              # 定型作業手順（文脈選択, 知見還元, Git, CMS, ドキュメント同期等）
-│   ├── context-selection.md
-│   ├── knowledge-feedback.md
-│   ├── git-workflow.md
-│   ├── doc-sync.md
-│   ├── test-refactoring.md
-│   └── cms-review.md
-└── pitfalls/               # 過去の失敗事例・落とし穴（ドメイン別分割）
+├── README.md                  # 本ファイル（設計思想・優先順位・構成）
+├── architecture.md            # システム構造、認証4層・E2EE鍵階層、主要 SSoT
+├── invariants.md              # 破壊厳禁の不変条件（E2EE・認可・生エラー非露出・CI）
+├── domain.md                  # ドメイン相関、状態遷移、アクセス権マトリクス
+├── patterns.md                # 再利用可能な実装パターン索引
+├── decisions.md               # 主要設計判断（ADR 要約）
+├── testing.md                 # テスト構成・実行ルール・基本パターン
+├── pitfalls.md                # ドメイン別 Pitfalls 索引・キーワード逆引き
+├── workflows/
+│   ├── context-selection.md   # タスク種別→必読ファイル（SSoT）
+│   ├── knowledge-feedback.md  # Human-in-the-Loop 知見還元・圧縮規約
+│   ├── doc-sync.md            # コミット前ドキュメント横断同期ゲート
+│   ├── one-shot-migration.md  # Convex ワンショット移行手順
+│   ├── test-refactoring.md    # テスト削減・統合基準
+│   └── cms-review.md          # microCMS コンテンツレビュー手順
+└── pitfalls/
     ├── review-and-guardrails.md
     ├── backend-convex.md
     ├── auth-session.md
     ├── crypto-e2ee.md
+    ├── frontend-react.md
+    ├── extension.md
     ├── e2e-testing.md
+    ├── workflow-ci.md
     ├── environment-shell.md
-    └── ui-and-misc.md
+    └── config-and-docs.md
 ```
 
----
+## 3. 更新・圧縮ルール（トークン浪費防止）
 
-## 3. Source of Truth（判断優先順位）
-
-`.ai/` の内容は常に検証可能な根拠に基づいている必要があります。情報の優先度は以下の通りです：
-
-1. **ユーザーによる明示的な決定**
-2. **`.docs/security/threat-model.md`**（脅威モデルおよびセキュリティ境界の Source of Truth）
-3. **現在のプロダクション実装**
-4. **`.docs/` の最新仕様・設計書**
-5. **Git 履歴・コミットログ**
-6. **Issue / PR 等のディスカッション履歴**
-7. **`.ai/` の既存記述**
-
----
-
-## 4. 更新ルールと運用方針
-
-Issue や PR レビューの作業中に、将来の作業でも再利用できる重要な知識が新たに判明した場合は、適切なファイルに還元・追記してください。
-
-### 更新すべきもの
-
-- 新しい不変条件やセキュリティ境界の知見
-- 外部レビュー（CodeRabbit等）対応で得られた教訓や却下パターン
-- アーキテクチャやデータフローの恒久的変更
-- 重要な設計判断（ADR）
-
-### 記録してはいけないもの（トークン浪費防止）
-
-- 一時的な調査結果やデバッグスクリプト
-- `.docs/` の単純なコピーやソースコードの要約
-- 根拠のない推測や仮説
-- 現在の実装と矛盾する古い仕様
-
----
-
-## 5. Knowledge Feedback ツール群 (`packages/knowledge-tools`)
-
-Knowledge の陳腐化防止とドキュメント同期を機械的に支援するため、以下のコマンドが提供されています：
-
-- **`pnpm check:knowledge`**: `.ai/` 配下の Markdown 内のコード・ドキュメント参照パスの実在性を検証（参照切れ・陳腐化の検知）。
-- **`pnpm check:doc-sync`**: `git` の変更差分から同期すべき `.docs/` や `.ai/` をマトリクスに基づいて判定・一覧表示。
-
-運用の詳細は [`.ai/workflows/context-selection.md`](workflows/context-selection.md)、[`.ai/workflows/knowledge-feedback.md`](workflows/knowledge-feedback.md)、[`.ai/workflows/doc-sync.md`](workflows/doc-sync.md) を参照してください。
+- **記録すべきもの**: 新たな不変条件、外部レビュー却下パターン、アーキテクチャ・設計判断、再発性のある技術的罠。
+- **記録禁止**: 一時的デバッグ結果、`.docs/` の丸写し、長い物語調の経緯、根拠のない推測。
+- **機械検証 (`packages/knowledge-tools`)**:
+  - `pnpm check:knowledge`: `.ai/`, `GEMINI.md`, `.agents/skills/` 内の参照切れ検証。
+  - `pnpm check:doc-sync`: Git 差分から同期すべき `.docs/` / `.ai/` を判定。

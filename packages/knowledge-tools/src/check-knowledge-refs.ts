@@ -12,6 +12,8 @@ interface ReferenceError {
 
 const ROOT_DIR = findRepoRoot();
 const AI_DIR = path.join(ROOT_DIR, ".ai");
+const SKILLS_DIR = path.join(ROOT_DIR, ".agents", "skills");
+const GEMINI_MD = path.join(ROOT_DIR, "GEMINI.md");
 
 const gitIgnoreCache = new Map<string, boolean>();
 
@@ -39,16 +41,23 @@ function isPathGitIgnored(relativePath: string): boolean {
   }
 }
 
-// Markdownファイルを再帰的に走査
+// Markdownファイルを再帰的に走査（.gitignore対象・外部pnpm-*スキル等を除外）
 function getMarkdownFiles(dir: string): string[] {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   const files: string[] = [];
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
+    const relPath = path.relative(ROOT_DIR, fullPath);
     if (entry.isDirectory()) {
+      if (isPathGitIgnored(relPath)) {
+        continue;
+      }
       files.push(...getMarkdownFiles(fullPath));
     } else if (entry.isFile() && entry.name.endsWith(".md")) {
+      if (isPathGitIgnored(relPath)) {
+        continue;
+      }
       files.push(fullPath);
     }
   }
@@ -116,7 +125,7 @@ function shouldIgnore(ref: string): boolean {
 
 function checkReferences(): void {
   console.log(
-    "🔍 Scanning .ai/**/*.md for code and documentation references...",
+    "🔍 Scanning GEMINI.md, .ai/**/*.md, and .agents/skills/**/*.md for references...",
   );
 
   if (!fs.existsSync(AI_DIR)) {
@@ -124,7 +133,14 @@ function checkReferences(): void {
     process.exit(1);
   }
 
-  const files = getMarkdownFiles(AI_DIR);
+  const files: string[] = [];
+  if (fs.existsSync(GEMINI_MD)) {
+    files.push(GEMINI_MD);
+  }
+  files.push(...getMarkdownFiles(AI_DIR));
+  if (fs.existsSync(SKILLS_DIR)) {
+    files.push(...getMarkdownFiles(SKILLS_DIR));
+  }
   const errors: ReferenceError[] = [];
   let totalRefs = 0;
 
@@ -179,7 +195,7 @@ function checkReferences(): void {
   }
 
   console.log(
-    `\nChecked ${totalRefs} references across ${files.length} markdown files in .ai/`,
+    `\nChecked ${totalRefs} references across ${files.length} markdown files (GEMINI.md, .ai/, .agents/skills/)`,
   );
 
   if (errors.length > 0) {
@@ -192,12 +208,12 @@ function checkReferences(): void {
       );
     }
     console.error(
-      "Please update or remove broken references in .ai/ to prevent AI misdirection.",
+      "Please update or remove broken references in AI knowledge files to prevent AI misdirection.",
     );
     process.exit(1);
   } else {
     console.log(
-      "✅ All references in .ai/ are valid! No broken references found.\n",
+      "✅ All references in GEMINI.md, .ai/, and .agents/skills/ are valid! No broken references found.\n",
     );
   }
 }
