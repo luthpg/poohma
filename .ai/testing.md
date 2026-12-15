@@ -24,7 +24,7 @@ PoohMa のテスト構成、主要パターン、実行コマンド、および�
 
 - **Convex (`convex-test`)**:
   - `convexTest(schema, import.meta.glob("@/../convex/**/*.ts"))` でインメモリ実行。`t.run(ctx => ...)` でシード（`packages/backend/tests/test-helpers.ts` の `createTestUserData` 利用可）、`t.withIdentity({ subject, email, emailVerified })` で認証コンテキストを生成。
-  - RLS 拒否は `rejects.toThrow("Access denied")`、システム管理者拒否（`customBuilders.systemAdmin*` / `assertSystemAdmin`）は `rejects.toThrow("Forbidden: System admin permission required")` を検証。
+  - RLS 拒否は `rejects.toThrow("Access denied")` を検証。システム管理者拒否（`customBuilders.systemAdmin*` / `assertSystemAdmin`）は、未認証・メール未確認で `rejects.toThrow("Unauthenticated: Valid verified email required")`、認証済みの非管理者で `rejects.toThrow("Forbidden: System admin permission required")` を区別して検証。
   - 監査ログ結合テスト（`packages/backend/tests/convex-audit-logs.spec.ts`）では Zero-Knowledge（`auditLogs.metadata` に平文ヒント・暗号資材を含まない）、生成、IDOR 防止、TTL クリーンアップを検証。
 - **Crypto / E2EE**: Node 組み込み `globalThis.crypto.subtle` で PBKDF2・ラップ/アンラップ・破損データ異常系（`crypto.spec.ts`）、Crockford Base32 正規化・類似文字置換・ハッシュ照合（`recovery-kit.spec.ts`）を検証。
 - **UI / Provider**: `renderHook` / `act` でパスコード誤入力の指数バックオフ（3回失敗後ロックアウト）、アカウント切替時の `masterKey` リセット、WebAuthn 非対応時の graceful fallback を検証。

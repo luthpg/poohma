@@ -46,7 +46,7 @@ PoohMa の主要エンティティ関係・状態遷移・整合性ルール（D
 ### 2.7 レコードアーカイブ (`isArchived`)
 
 - **フロー**: 利用中（`isArchived: false`）↔ アーカイブ済み（`isArchived: true`, `archivedAt: epoch ms`、`archiveRecord` / `bulkArchiveRecords` / `unarchiveRecord` / `bulkUnarchiveRecords`）→ 完全削除（`deleteRecord` / `deleteRecords`）。
-- **制約**: 実行は管理者（`isOwner` / `isAdmin`）のみ（非管理者共有レコードは一括操作時に除外）。`by_family_isArchived` で高速抽出、監査ログ `RECORD_ARCHIVE` / `RECORD_UNARCHIVE` を記録。
+- **制約**: 実行は管理者（`isOwner` / `isAdmin`）のみ（UI では非管理者共有レコードを事前除外し、バックエンドの一括操作は1件でも権限外または存在しない ID が含まれれば例外送出で全件ロールバック）。`by_family_isArchived` で高速抽出、監査ログ `RECORD_ARCHIVE` / `RECORD_UNARCHIVE` を記録。
 
 ## 3. 所有権モデル (`ownerType`) & アクセス権マトリクス
 
@@ -92,7 +92,7 @@ UI・Zod・Convex・CSV で統一：`credentials` 最大 **10件**（`MAX_CREDEN
 ## 9. デモファミリー環境と定期リセット
 
 - **不変条件**: コホート間データ完全隔離、通常の手動承認フロー維持（デモ専用分岐をプロダクションへ入れない）、固定招待コード（`DEMO_INVITE_CODE`）を 2099年（`FAR_FUTURE_MS`）まで維持、GitHub Actions から `POST /resetDemoFamily`（`x-internal-secret` 定数時間比較）をリポジトリレス `curl` 実行。
-- **リセット順序**: ① `DEMO_FAMILY_ID` / `DEMO_ADMIN_USER_IDS` 照合でゲスト特定 → ② 共有レコード＋ゲスト個人レコード全消去（`pendingExportVaults` は作らない）→ ③ `viewLogs` とゲスト `familyMigrations` 全削除 → ④ ゲストの `familyId` を `undefined` 化（メールなし）→ ⑤ `joinRequests` 整理（`approved`/`rejected` 全削除、`pending` は 48時間経過分のみ削除）→ ⑥ `auditLogs` 全パージ後にリセット完了ログ1件記録 → ⑦ `demoRecords.json` から初期データ再投入 → ⑧ 固定以外の招待削除＆固定コード延長 → ⑨ 直近 10分以内の連続実行はクールダウンガードでスキップ。
+- **リセット順序**: ① `DEMO_FAMILY_ID` / `DEMO_ADMIN_USER_IDS` 照合でゲスト特定 → ② 共有レコード＋ゲスト個人レコード全消去（`pendingExportVaults` は作らない）→ ③ デモ家族の `viewLogs`（`familyId === DEMO_FAMILY_ID`）と、移行元または移行先がデモ家族のゲスト `familyMigrations` を削除 → ④ ゲストの `familyId` を `undefined` 化（メールなし）→ ⑤ `joinRequests` 整理（`approved`/`rejected` 全削除、`pending` は 48時間経過分のみ削除）→ ⑥ デモ家族・削除対象レコード・デモ管理者（他家族に紐づくログは除外）の `auditLogs` のみを削除後にリセット完了ログ1件記録 → ⑦ `demoRecords.json` から初期データ再投入 → ⑧ 固定以外の招待削除＆固定コード延長 → ⑨ 直近 10分以内の連続実行はクールダウンガードでスキップ。
 
 ## 10. メール通知設定 & 加入申請インジケーター
 
@@ -114,9 +114,9 @@ UI・Zod・Convex・CSV で統一：`credentials` 最大 **10件**（`MAX_CREDEN
 
 ## 12. 拡張機能連携 (`extensionSyncCodes`) & ドメイン照合
 
-- **フロー（Zero Token Exposure）**: Side Panel が `nonce`（UUID）生成 → `/auth/extension-sync?nonce=...` 起動 → Web が未認証時 `/login` 遷移・認証後 `issueSyncToken(nonce, customToken)` で `extensionSyncCodes`（TTL 30秒）発行 → `window.postMessage(nonce, code, theme)`（トークン非露出）→ Content Script（同一オリジン検証）→ Background へ `AUTH_SYNC_TOKEN` → `redeemSyncToken(nonce, code)`（Single-Use・即時物理削除）→ Firebase Auth REST API（`exchangeCustomToken`）で `idToken` / `refreshToken` 取得、`customToken` 即破棄、`refreshToken` のみを `chrome.storage.local`（`TRUSTED_CONTEXTS`）へ保存。
+- **フロー（Zero Token Exposure）**: Side Panel が `nonce`（UUID）生成 → `/auth/extension-sync?nonce=...` 起動 → Web が未認証時 `/login` 遷移・認証後 `issueSyncToken(nonce, customToken)` で `extensionSyncCodes`（TTL 30秒）発行 → `window.postMessage(nonce, code, theme)`（トークン非露出）→ Content Script（同一オリジン検証）→ Background へ `AUTH_SYNC_TOKEN` → `redeemSyncToken(nonce, code)`（Single-Use・即時物理削除）→ Firebase Auth REST API（`exchangeCustomToken`）で `idToken` / `refreshToken` 取得、`customToken` はストレージから即破棄し、`idToken` と `refreshToken`（長期セッション維持の SSoT）を `chrome.storage.local`（`TRUSTED_CONTEXTS`）へ保存（`setAuthSession`）。
 - **暗号メタデータ同期 (`SYNC_SESSION_STATE`)**: アンロック・リフレッシュ・取得時に `extensionAuth.getSessionState` で最新 `family` メタデータを自動同期。`changes.family` 更新検知時は即座にインメモリ鍵破棄・再ロック。
-- **ドメイン照合 & ID 入力補助 (`CONTENT_FILL_LOGIN_ID`)**: `rankRecordUrl` / `matchRecordUrl` / `isEligibleForIdFill` は `isCompatibleProtocol`（同一スキームおよび `http:` → `https:` セキュア昇格のみ許可、HTTPS 降格は遮断）と `tldts`（`allowPrivateDomains: true`）による同一 eTLD+1 境界を SSoT 共有。`www.` 正規化一致（`"exact"`）と同一 eTLD+1 関連サブドメイン一致（`"related"`, ポート一致必須）を許可、別ドメイン・Private Domain 越境・ポート不一致は `"none"` で遮断。
+- **ドメイン照合 & ID 入力補助 (`CONTENT_FILL_LOGIN_ID`)**: `rankRecordUrl` / `matchRecordUrl` / `isEligibleForIdFill` は `isCompatibleProtocol`（同一スキームおよび `http:` → `https:` セキュア昇格のみ許可、HTTPS 降格は遮断）と `tldts`（`allowPrivateDomains: true`）による同一 eTLD+1 境界を SSoT 共有。`www.` 正規化一致（`"exact"`）と同一 eTLD+1 関連サブドメイン一致（`"related"`, ポート一致必須）を許可、別ドメイン・Private Domain 越境・ポート不一致は `"none"` で遮断。さらに候補選択後のページ遷移（TOCTOU）を防ぐため、Content Script は入力直前に `window.location.href` と `message.recordUrl` を `matchRecordUrl`＋`isEligibleForIdFill` で再照合し、不一致の場合は入力を行わない。
 
 ## 13. インデックス優先原則
 
