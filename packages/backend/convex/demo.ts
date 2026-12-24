@@ -19,6 +19,7 @@ interface DemoRecord {
   title: string;
   titleReading?: string;
   url?: string;
+  icon?: string;
   ogpImage?: string;
   ogpDescription?: string;
   memo?: string;
@@ -339,6 +340,7 @@ export const resetDemoFamilyInternal = internalMutation({
         title: recordData.title,
         titleReading: recordData.titleReading,
         url: recordData.url,
+        icon: recordData.icon,
         ogpImage: recordData.ogpImage,
         ogpDescription: recordData.ogpDescription,
         memo: recordData.memo,
@@ -484,6 +486,7 @@ export const exportDemoRecordsInternal = internalQuery({
         title: record.title,
         titleReading: record.titleReading,
         url: record.url,
+        ...(record.icon ? { icon: record.icon } : {}),
         ogpImage: record.ogpImage,
         ogpDescription: record.ogpDescription,
         memo: record.memo,

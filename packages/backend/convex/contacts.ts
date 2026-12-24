@@ -9,6 +9,16 @@ import { internalAction, mutation } from "./_generated/server";
 
 export { CONTACT_CATEGORIES, type ContactCategory };
 
+function getSilentNotifyCategories(): Set<string> {
+  const raw = process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES ?? "";
+  return new Set(
+    raw
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean),
+  );
+}
+
 const rateLimiter = new RateLimiter(components.rateLimiter, {
   // 防衛層 1-A: グローバルなお問い合わせバースト制限（DoS対策: 1分間に最大5件、キャパシティ10件）
   contactGlobal: {
@@ -112,15 +122,17 @@ export const createContact = mutation({
       status: "UNREAD",
     });
 
-    // 管理者向けメール通知をバックグラウンド実行
-    await ctx.scheduler.runAfter(0, internal.contacts.sendNotificationEmail, {
-      name: trimmedName,
-      email: trimmedEmail,
-      category: trimmedCategory,
-      message: trimmedMessage,
-      createdAt: now,
-      userId,
-    });
+    // 管理者向けメール通知をバックグラウンド実行（環境変数で除外指定された種別はDB保存のみ）
+    if (!getSilentNotifyCategories().has(trimmedCategory)) {
+      await ctx.scheduler.runAfter(0, internal.contacts.sendNotificationEmail, {
+        name: trimmedName,
+        email: trimmedEmail,
+        category: trimmedCategory,
+        message: trimmedMessage,
+        createdAt: now,
+        userId,
+      });
+    }
 
     return contactId;
   },

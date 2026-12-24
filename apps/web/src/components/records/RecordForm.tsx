@@ -33,6 +33,7 @@ import type {
   UseRecordFormReturn,
 } from "@/hooks/useRecordForm";
 import { CredentialFieldsCard } from "./CredentialFieldsCard";
+import { RecordIconPicker } from "./RecordIconPicker";
 
 export interface RecordFormProps {
   form: UseRecordFormReturn;
@@ -285,6 +286,10 @@ export function RecordForm({
                 </p>
               </div>
             )}
+          </div>
+
+          <div className={getModifiedClass("icon")}>
+            <RecordIconPicker value={values.icon} onChange={form.setIcon} />
           </div>
         </div>
       </section>

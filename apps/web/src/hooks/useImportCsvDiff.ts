@@ -1,5 +1,9 @@
 import { api } from "@poohma/backend/api";
 import type { Id } from "@poohma/backend/dataModel";
+import {
+  isRecordIconKey,
+  RECORD_ICON_KEYS,
+} from "@poohma/shared/constants/record-icons";
 import { MAX_CREDENTIALS_PER_RECORD } from "@poohma/shared/schemas";
 import { useConvex, useMutation } from "convex/react";
 import type { FunctionArgs } from "convex/server";
@@ -273,6 +277,21 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
             continue;
           }
 
+          const iconRaw = (row.Icon || "").trim();
+          if (iconRaw && !isRecordIconKey(iconRaw)) {
+            preliminaryItems.push({
+              index,
+              csvRow,
+              action: "ERROR",
+              title: title || "(無題)",
+              stableId: recordId || undefined,
+              changedFields: [],
+              changes: [],
+              errorReason: `Icon の値が不正です（入力値: "${iconRaw}" / 指定可能: ${RECORD_ICON_KEYS.join(", ")}）`,
+            });
+            continue;
+          }
+
           // 1. Title が空の場合はエラー
           if (!title && !recordId) {
             preliminaryItems.push({
@@ -429,6 +448,16 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
               after: url,
             });
             changedFields.push("URL");
+          }
+
+          if (iconRaw && iconRaw !== (existing.icon || "")) {
+            changes.push({
+              field: "icon",
+              label: "アイコン",
+              before: existing.icon || "(自動)",
+              after: iconRaw,
+            });
+            changedFields.push("Icon");
           }
 
           const memo = (row.Memo || "").trim();
@@ -711,6 +740,7 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
                 title: item.title,
                 titleReading,
                 url: url || undefined,
+                icon: (row.Icon || "").trim() || undefined,
                 ogpImage,
                 ogpDescription,
                 memo: (row.Memo || "").trim() || undefined,
@@ -814,6 +844,9 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
                     ? updatedTitleReading
                     : undefined,
                   url: (row.URL || "").trim() || undefined,
+                  icon: item.changedFields.includes("Icon")
+                    ? (row.Icon || "").trim() || undefined
+                    : undefined,
                   memo: (row.Memo || "").trim() || undefined,
                   ownerType,
                   adminEmails: admins,

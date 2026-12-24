@@ -218,6 +218,7 @@ export async function saveRecordDraft(params: {
       title: values.title,
       titleReading: values.titleReading,
       url: values.url,
+      icon: values.icon,
       ogpImage: values.ogpImage,
       ogpDescription: values.ogpDescription,
       memo: values.memo,
@@ -315,6 +316,7 @@ export async function loadRecordDraft(params: {
     return {
       values: {
         ...container.values,
+        icon: container.values.icon ?? "",
         credentials:
           decryptedCredentials.length > 0
             ? decryptedCredentials

@@ -64,6 +64,7 @@ export const ConvexDiffUpdateRecordSchema = RecordInputSchema.pick({
   title: true,
   titleReading: true,
   url: true,
+  icon: true,
   memo: true,
   ownerType: true,
   tags: true,
@@ -621,6 +622,7 @@ export const createRecord = familyBoundMutation({
     title: v.string(),
     titleReading: v.optional(v.string()),
     url: v.optional(v.string()),
+    icon: v.optional(v.string()),
     ogpImage: v.optional(v.string()),
     ogpDescription: v.optional(v.string()),
     memo: v.optional(v.string()),
@@ -659,6 +661,7 @@ export const createRecord = familyBoundMutation({
       title: args.title,
       titleReading: args.titleReading,
       url: args.url,
+      icon: args.icon || undefined,
       ogpImage: args.ogpImage,
       ogpDescription: args.ogpDescription,
       memo: args.memo,
@@ -717,6 +720,7 @@ export const updateRecord = familyBoundMutation({
       title: v.string(),
       titleReading: v.optional(v.string()),
       url: v.optional(v.string()),
+      icon: v.optional(v.string()),
       ogpImage: v.optional(v.string()),
       ogpDescription: v.optional(v.string()),
       memo: v.optional(v.string()),
@@ -767,6 +771,8 @@ export const updateRecord = familyBoundMutation({
     }
 
     const now = Date.now();
+    const resolvedIcon =
+      args.data.icon !== undefined ? args.data.icon || undefined : record.icon;
     const patchData: Partial<Doc<"serviceRecords">> = {
       title: args.data.title,
       titleReading:
@@ -774,6 +780,7 @@ export const updateRecord = familyBoundMutation({
           ? args.data.titleReading
           : record.titleReading,
       url: args.data.url,
+      icon: resolvedIcon,
       ogpImage: args.data.ogpImage,
       ogpDescription: args.data.ogpDescription,
       memo: args.data.memo,
@@ -809,6 +816,8 @@ export const updateRecord = familyBoundMutation({
     )
       diffFields.push("titleReading");
     if (record.url !== args.data.url) diffFields.push("url");
+    if ((record.icon || undefined) !== (resolvedIcon || undefined))
+      diffFields.push("icon");
     if (record.memo !== args.data.memo) diffFields.push("memo");
     if (
       args.data.ownerType !== undefined &&
@@ -2668,6 +2677,7 @@ export const getRecordsForDiffImport = authenticatedQuery({
           stableId: r.stableId || "",
           title: r.title,
           url: r.url,
+          icon: r.icon,
           memo: r.memo,
           ownerType: r.ownerType,
           isArchived: r.isArchived ?? false,
@@ -2700,6 +2710,7 @@ export const applyImportDiff = familyBoundMutation({
         title: v.string(),
         titleReading: v.optional(v.string()),
         url: v.optional(v.string()),
+        icon: v.optional(v.string()),
         ogpImage: v.optional(v.string()),
         ogpDescription: v.optional(v.string()),
         memo: v.optional(v.string()),
@@ -2727,6 +2738,7 @@ export const applyImportDiff = familyBoundMutation({
         title: v.optional(v.string()),
         titleReading: v.optional(v.string()),
         url: v.optional(v.string()),
+        icon: v.optional(v.string()),
         memo: v.optional(v.string()),
         ownerType: v.optional(v.union(v.literal("user"), v.literal("family"))),
         adminEmails: v.optional(v.array(v.string())),
@@ -2840,6 +2852,7 @@ export const applyImportDiff = familyBoundMutation({
         title: item.title,
         titleReading: item.titleReading,
         url: item.url,
+        icon: item.icon || undefined,
         ogpImage: item.ogpImage,
         ogpDescription: item.ogpDescription,
         memo: item.memo,
@@ -2930,6 +2943,7 @@ export const applyImportDiff = familyBoundMutation({
         });
       }
       if (item.url !== undefined) patchData.url = item.url;
+      if (item.icon !== undefined) patchData.icon = item.icon || undefined;
       if (item.memo !== undefined) patchData.memo = item.memo;
       if (item.tags !== undefined) patchData.tags = item.tags;
       if (item.isArchived !== undefined) {

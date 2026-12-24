@@ -28,7 +28,12 @@ export const Route = createFileRoute("/(app)")({
 
 function RouteComponent() {
   const { user } = Route.useRouteContext();
-  const { activeAccount, isLoading: isAccountLoading } = useAccount();
+  const {
+    activeAccount,
+    activeAccountId,
+    accounts,
+    isLoading: isAccountLoading,
+  } = useAccount();
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -116,8 +121,18 @@ function RouteComponent() {
     hasBeenAuthenticatedRef.current &&
     isRecordEditRoute;
 
-  // 認証初期化中、またはリダイレクト抑止されていない未認証時（ログイン画面へのリダイレクト遷移中）はローディング表示
-  if (isAuthLoading || (!isAuthenticated && !isRedirectSuppressed)) {
+  // マルチアカウントユーザーが初回マウント直後に accountId 未指定でクエリを発火するのを防ぐ
+  const isWaitingForActiveAccount =
+    isAuthenticated &&
+    !activeAccountId &&
+    (isAccountLoading || accounts.length > 0);
+
+  // 認証初期化中、アクティブアカウント解決待ち、またはリダイレクト抑止されていない未認証時はローディング表示
+  if (
+    isAuthLoading ||
+    isWaitingForActiveAccount ||
+    (!isAuthenticated && !isRedirectSuppressed)
+  ) {
     return <Loader />;
   }
 

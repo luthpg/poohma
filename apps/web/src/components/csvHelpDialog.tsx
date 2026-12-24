@@ -75,6 +75,7 @@ export function CsvHelpDialog({
       "RecordId",
       "Title",
       "URL",
+      "Icon",
       "Memo",
       "OwnerType",
       "Admins",
@@ -95,6 +96,7 @@ export function CsvHelpDialog({
       RecordId: "", // 空の場合は新規登録 (CREATE)
       Title: "サンプルサービス (新規追加例)",
       URL: "https://example.com/login",
+      Icon: "globe",
       Memo: "月額サブスクリプション",
       OwnerType: "family",
       Admins: "admin@example.com",
@@ -114,6 +116,7 @@ export function CsvHelpDialog({
       RecordId: "550e8400-e29b-41d4-a716-446655440000", // 既存ID指定で更新 (UPDATE)
       Title: "サンプルサービス (差分更新例)",
       URL: "https://example.com/updated",
+      Icon: "credit-card",
       Memo: "プラン変更済み",
       OwnerType: "user",
       Admins: "",

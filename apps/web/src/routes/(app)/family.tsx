@@ -142,7 +142,9 @@ function FamilyComponent() {
   const isMultiAccount = accounts.length > 1;
   const family = useQuery(
     api.families.getFamilyMembers,
-    isAuthenticated ? { accountId: activeAccountId || undefined } : "skip",
+    isAuthenticated && activeAccountId
+      ? { accountId: activeAccountId }
+      : "skip",
   );
   const currentMember =
     family?.users.find((u) => u.id === activeAccountId) ??
@@ -151,24 +153,26 @@ function FamilyComponent() {
 
   const myJoinRequest = useQuery(
     api.families.getMyJoinRequest,
-    isAuthenticated ? { accountId: activeAccountId || undefined } : "skip",
+    isAuthenticated && activeAccountId
+      ? { accountId: activeAccountId }
+      : "skip",
   );
   const pendingRequests = useQuery(
     api.families.getPendingRequests,
-    isAuthenticated && family && isFamilyAdmin
-      ? { accountId: activeAccountId || undefined }
+    isAuthenticated && activeAccountId && family && isFamilyAdmin
+      ? { accountId: activeAccountId }
       : "skip",
   );
   const recoveryStatus = useQuery(
     api.recovery.getRecoveryStatus,
-    isAuthenticated && family
-      ? { accountId: activeAccountId || undefined }
+    isAuthenticated && activeAccountId && family
+      ? { accountId: activeAccountId }
       : "skip",
   );
   const pendingExportVault = useQuery(
     api.families.getMyPendingExportVault,
-    isAuthenticated && !family
-      ? { accountId: activeAccountId || undefined }
+    isAuthenticated && activeAccountId && !family
+      ? { accountId: activeAccountId }
       : "skip",
   );
   const [isRecoveryKitModalOpen, setIsRecoveryKitModalOpen] = useState(false);
@@ -305,8 +309,8 @@ function FamilyComponent() {
 
   const familyInvites = useQuery(
     api.families.getFamilyInvites,
-    family && isFamilyAdmin
-      ? { accountId: activeAccountId || undefined }
+    activeAccountId && family && isFamilyAdmin
+      ? { accountId: activeAccountId }
       : "skip",
   );
 

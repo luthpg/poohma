@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RECORD_ICON_KEYS } from "../constants/record-icons";
 
 export const OwnerType = ["user", "family"] as const;
 
@@ -141,6 +142,7 @@ export const RecordInputSchema = z.object({
     .max(255, "読み仮名は255文字以内で入力してください")
     .optional(),
   url: z.url().optional().or(z.literal("")),
+  icon: z.enum(RECORD_ICON_KEYS).optional().or(z.literal("")),
   ogpImage: z.string().url().optional().or(z.literal("")),
   ogpDescription: z.string().optional(),
   memo: z

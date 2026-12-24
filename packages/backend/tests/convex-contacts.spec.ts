@@ -208,4 +208,68 @@ describe("Convex Contacts (お問い合わせ機能)", () => {
       }),
     ).rejects.toThrow("メッセージは5文字以上3000文字以内で入力してください");
   });
+
+  it("CONTACT_NOTIFY_EXCLUDED_CATEGORIES に指定された種別はDBに保存されるが、管理者への通知メールはスケジュールされないこと", async () => {
+    const originalExcluded = process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES;
+    process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES = "運営へのご意見・ご紹介";
+    try {
+      const t = setupTest();
+
+      const contactId = (await t.mutation(api.contacts.createContact, {
+        name: "テスト 太郎",
+        email: "feedback@example.com",
+        category: "運営へのご意見・ご紹介",
+        message: "サービスに関するご意見・ご紹介のテストメッセージです。",
+      })) as Id<"contacts"> | null;
+
+      expect(contactId).toBeDefined();
+      if (!contactId) throw new Error("contactId is null");
+
+      await t.run(async (ctx) => {
+        const contact = await ctx.db.get(contactId);
+        expect(contact).not.toBeNull();
+        expect(contact?.category).toBe("運営へのご意見・ご紹介");
+        expect(contact?.status).toBe("UNREAD");
+
+        const scheduled = await ctx.db.system
+          .query("_scheduled_functions")
+          .collect();
+        expect(scheduled.length).toBe(0);
+      });
+    } finally {
+      if (originalExcluded === undefined) {
+        delete process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES;
+      } else {
+        process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES = originalExcluded;
+      }
+    }
+  });
+
+  it("通知除外に含まれない種別のお問い合わせは管理者への通知メールがスケジュールされること", async () => {
+    const originalExcluded = process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES;
+    process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES = "運営へのご意見・ご紹介";
+    try {
+      const t = setupTest();
+
+      await t.mutation(api.contacts.createContact, {
+        name: "一般 ユーザー",
+        email: "general@example.com",
+        category: "一般的なお問い合わせ",
+        message: "ログイン方法について教えていただけますでしょうか。",
+      });
+
+      await t.run(async (ctx) => {
+        const scheduled = await ctx.db.system
+          .query("_scheduled_functions")
+          .collect();
+        expect(scheduled.length).toBe(1);
+      });
+    } finally {
+      if (originalExcluded === undefined) {
+        delete process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES;
+      } else {
+        process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES = originalExcluded;
+      }
+    }
+  });
 });

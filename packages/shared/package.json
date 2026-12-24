@@ -13,6 +13,7 @@
     "./utils/search-normalization": "./src/utils/search-normalization.ts",
     "./schemas/extension-messages": "./src/schemas/extension-messages.ts",
     "./constants/contacts": "./src/constants/contacts.ts",
+    "./constants/record-icons": "./src/constants/record-icons.ts",
     "./emails": "./src/emails/dispatch.ts",
     "./emails/registry": "./src/emails/registry.ts",
     "./emails/types": "./src/emails/types.ts"

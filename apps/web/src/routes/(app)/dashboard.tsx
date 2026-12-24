@@ -50,6 +50,7 @@ import { IndexScrollBar } from "@/components/IndexScrollBar";
 import { OnboardingBanner } from "@/components/onboarding/OnboardingBanner";
 import { OnboardingModal } from "@/components/onboarding/OnboardingModal";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
+import { RecordThumbnail } from "@/components/records/RecordThumbnail";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TagInput } from "@/components/ui/tag-input";
 import { useAccount } from "@/hooks/useAccount";
@@ -1707,6 +1708,13 @@ function ServiceListItem({
             />
           </button>
         )}
+        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-border/50 bg-muted">
+          <RecordThumbnail
+            icon={record.icon}
+            ogpImage={record.ogpImage}
+            size="list"
+          />
+        </div>
         <div className="flex flex-col gap-1 overflow-hidden flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-[16px] font-semibold text-foreground truncate tracking-geist-ui group-hover:text-orange-500 transition-colors">
@@ -1849,19 +1857,13 @@ function ServiceCard({
         </button>
       )}
 
-      {/* OGP画像エリア */}
+      {/* OGP画像・アイコンエリア */}
       <div className="block aspect-square w-28 shrink-0 md:aspect-video md:w-full bg-muted object-cover overflow-hidden">
-        {record.ogpImage ? (
-          <img
-            src={record.ogpImage}
-            alt={record.title}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground/30 text-2xl md:text-4xl font-bold bg-muted transition-transform duration-300 group-hover:scale-105">
-            {record.title.slice(0, 1)}
-          </div>
-        )}
+        <RecordThumbnail
+          icon={record.icon}
+          ogpImage={record.ogpImage}
+          size="card"
+        />
       </div>
 
       {/* コンテンツエリア */}

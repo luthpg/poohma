@@ -69,13 +69,13 @@ PoohMa の主要エンティティ関係・状態遷移・整合性ルール（D
 
 ## 5. レコード制約・バリデーション境界
 
-UI・Zod・Convex・CSV で統一：`credentials` 最大 **10件**（`MAX_CREDENTIALS_PER_RECORD`）、`tags` 最大 **20個**（`MAX_TAGS_PER_RECORD`）、`title` / `titleReading` 最大 **255文字**、`memo` 最大 **10,000文字**、ヒント平文 最大 **2,000文字**、各タグ 最大 **50文字**。
+UI・Zod・Convex・CSV で統一：`credentials` 最大 **10件**（`MAX_CREDENTIALS_PER_RECORD`）、`tags` 最大 **20個**（`MAX_TAGS_PER_RECORD`）、`title` / `titleReading` 最大 **255文字**、`memo` 最大 **10,000文字**、ヒント平文 最大 **2,000文字**、各タグ 最大 **50文字**、`icon` は `RECORD_ICON_KEYS` の16種プリセットまたは未設定（表示優先度: `icon` > `ogpImage`（読み込み失敗時フォールバック） > デフォルト `globe`、CSV `Icon` 列で入出力対象）。
 
 ## 6. お問い合わせ (`contacts`) & お知らせ (microCMS `info`)
 
 - **`contacts`**: 認証不要の書き込み専用テーブル（`name`, `email`, `category`, `message` <=3000, `userId?`, `createdAt`, `status: UNREAD|READ|RESOLVED`）。
   - 乱用対策: Honeypot（`hpConfirm`）、`@convex-dev/rate-limiter`（1分5件回復/上限10）、同一メール直近10分3件制限（`by_email_createdAt`）、入力検証（name 1〜100, RFC email, message 5〜3000）。
-  - 通知: `ctx.scheduler.runAfter(0, ...)` で `sendNotificationEmail`（宛先 `ADMIN_EMAIL` / fallback `RESEND_MAIL_FROM`, `ContactNotificationEmail`, `replyTo` 設定）。インデックス: `by_createdAt`, `by_email_createdAt`, `by_status`。
+  - 通知: `ctx.scheduler.runAfter(0, ...)` で `sendNotificationEmail`（宛先 `ADMIN_EMAIL` / fallback `RESEND_MAIL_FROM`, `ContactNotificationEmail`, `replyTo` 設定）。環境変数 `CONTACT_NOTIFY_EXCLUDED_CATEGORIES`（カンマ区切り）に一致する種別は DB 保存のみ行い Resend 即時通知をスキップする（管理画面 `/admin` では他カテゴリと同等に扱う）。インデックス: `by_createdAt`, `by_email_createdAt`, `by_status`。
 - **お知らせ (`Info` / microCMS)**: 型は `packages/shared/microcms-typegen.config.ts` → `packages/shared/src/types/microcms.d.ts`（`@poohma/shared/microcms`）で共通化。`fetchNewsListServer`（最大20件、`-publishedAt,-createdAt`）/ `fetchNewsDetailServer`、`staleTime = 5分`（`NEWS_STALE_TIME`）。未読管理は `localStorage` の `poohma_last_read_news_time` と `published_at` 比較（`NewsBell` 開封時に更新）。
 
 ## 7. 監査ログ (`auditLogs`)
