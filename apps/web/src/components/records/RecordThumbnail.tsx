@@ -131,7 +131,7 @@ export function RecordThumbnail({
           size === "header"
             ? "h-14 w-14 md:h-16 md:w-16 stroke-[1.5]"
             : size === "list"
-              ? "h-4 w-4 stroke-[1.75]"
+              ? "h-6 w-6 stroke-[1.5]"
               : "h-10 w-10 md:h-12 md:w-12 stroke-[1.5]"
         }
       />
