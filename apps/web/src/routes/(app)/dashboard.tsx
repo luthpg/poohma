@@ -1708,7 +1708,7 @@ function ServiceListItem({
             />
           </button>
         )}
-        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-md border border-border/50 bg-muted">
+        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border/50 bg-muted">
           <RecordThumbnail
             icon={record.icon}
             ogpImage={record.ogpImage}
