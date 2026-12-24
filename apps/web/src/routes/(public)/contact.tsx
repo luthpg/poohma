@@ -256,8 +256,8 @@ function ContactPage() {
               ))}
             </select>
             {category === "一般的なお問い合わせ" && (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3.5 py-2.5 text-[12px] text-muted-foreground leading-relaxed">
-                営業のご連絡・サービスのご紹介・協業のご提案などは、お問い合わせ種別で「
+              <div className="rounded-lg border border-border/80 bg-muted/40 px-3.5 py-2.5 text-[12px] text-muted-foreground leading-relaxed">
+                サービスのご紹介・協業のご提案・運営へのご意見などは「
                 <button
                   type="button"
                   onClick={() => setCategory("運営へのご意見・ご紹介")}
@@ -265,7 +265,7 @@ function ContactPage() {
                 >
                   運営へのご意見・ご紹介
                 </button>
-                」をご選択ください。
+                」をお選びいただけます。
               </div>
             )}
           </div>

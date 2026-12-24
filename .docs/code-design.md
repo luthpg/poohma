@@ -438,15 +438,15 @@ users     0..* ── * viewLogs          (viewLogs.accountId → users._id, opt
 
 ユーザーまたは未認証訪問者からのお問い合わせ情報。
 
-| フィールド | 型                               | 説明                                                                                                                                 |
-| ---------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| name       | string                           | 送信者名（1〜100文字）                                                                                                               |
-| email      | string                           | メールアドレス                                                                                                                       |
-| category   | string                           | お問い合わせ種別（`LOW_PRIORITY_CONTACT_CATEGORIES` に含まれる「運営へのご意見・ご紹介」は DB 保存のみ行い Resend 管理者通知を抑止） |
-| message    | string                           | メッセージ本文（5〜3000文字）                                                                                                        |
-| userId     | string(optional)                 | 送信者の Firebase UID（ログイン時）                                                                                                  |
-| createdAt  | number                           | 送信日時（epoch ms）                                                                                                                 |
-| status     | "UNREAD" \| "READ" \| "RESOLVED" | 対応ステータス                                                                                                                       |
+| フィールド | 型                               | 説明                                                                                                                           |
+| ---------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| name       | string                           | 送信者名（1〜100文字）                                                                                                         |
+| email      | string                           | メールアドレス                                                                                                                 |
+| category   | string                           | お問い合わせ種別（環境変数 `CONTACT_NOTIFY_EXCLUDED_CATEGORIES` に指定した種別は DB 保存のみ行い Resend 管理者通知をスキップ） |
+| message    | string                           | メッセージ本文（5〜3000文字）                                                                                                  |
+| userId     | string(optional)                 | 送信者の Firebase UID（ログイン時）                                                                                            |
+| createdAt  | number                           | 送信日時（epoch ms）                                                                                                           |
+| status     | "UNREAD" \| "READ" \| "RESOLVED" | 対応ステータス                                                                                                                 |
 
 インデックス: by_createdAt, by_email_createdAt, by_status。同一メールアドレスによる短時間連投の抑止（レート制限）および一覧・ステータス別集計照会に使用。
 

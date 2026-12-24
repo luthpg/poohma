@@ -75,7 +75,7 @@ UI・Zod・Convex・CSV で統一：`credentials` 最大 **10件**（`MAX_CREDEN
 
 - **`contacts`**: 認証不要の書き込み専用テーブル（`name`, `email`, `category`, `message` <=3000, `userId?`, `createdAt`, `status: UNREAD|READ|RESOLVED`）。
   - 乱用対策: Honeypot（`hpConfirm`）、`@convex-dev/rate-limiter`（1分5件回復/上限10）、同一メール直近10分3件制限（`by_email_createdAt`）、入力検証（name 1〜100, RFC email, message 5〜3000）。
-  - 通知: `ctx.scheduler.runAfter(0, ...)` で `sendNotificationEmail`（宛先 `ADMIN_EMAIL` / fallback `RESEND_MAIL_FROM`, `ContactNotificationEmail`, `replyTo` 設定）。ただし `LOW_PRIORITY_CONTACT_CATEGORIES`（`運営へのご意見・ご紹介`）は DB 保存のみ行い Resend 通知メール送信を抑止する（管理画面 `/admin` では他カテゴリと同等に扱う）。インデックス: `by_createdAt`, `by_email_createdAt`, `by_status`。
+  - 通知: `ctx.scheduler.runAfter(0, ...)` で `sendNotificationEmail`（宛先 `ADMIN_EMAIL` / fallback `RESEND_MAIL_FROM`, `ContactNotificationEmail`, `replyTo` 設定）。環境変数 `CONTACT_NOTIFY_EXCLUDED_CATEGORIES`（カンマ区切り）に一致する種別は DB 保存のみ行い Resend 即時通知をスキップする（管理画面 `/admin` では他カテゴリと同等に扱う）。インデックス: `by_createdAt`, `by_email_createdAt`, `by_status`。
 - **お知らせ (`Info` / microCMS)**: 型は `packages/shared/microcms-typegen.config.ts` → `packages/shared/src/types/microcms.d.ts`（`@poohma/shared/microcms`）で共通化。`fetchNewsListServer`（最大20件、`-publishedAt,-createdAt`）/ `fetchNewsDetailServer`、`staleTime = 5分`（`NEWS_STALE_TIME`）。未読管理は `localStorage` の `poohma_last_read_news_time` と `published_at` 比較（`NewsBell` 開封時に更新）。
 
 ## 7. 監査ログ (`auditLogs`)

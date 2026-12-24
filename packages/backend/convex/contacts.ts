@@ -2,13 +2,22 @@ import { HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import {
   CONTACT_CATEGORIES,
   type ContactCategory,
-  isLowPriorityContactCategory,
 } from "@poohma/shared/constants/contacts";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { internalAction, mutation } from "./_generated/server";
 
 export { CONTACT_CATEGORIES, type ContactCategory };
+
+function getSilentNotifyCategories(): Set<string> {
+  const raw = process.env.CONTACT_NOTIFY_EXCLUDED_CATEGORIES ?? "";
+  return new Set(
+    raw
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean),
+  );
+}
 
 const rateLimiter = new RateLimiter(components.rateLimiter, {
   // 防衛層 1-A: グローバルなお問い合わせバースト制限（DoS対策: 1分間に最大5件、キャパシティ10件）
@@ -113,8 +122,8 @@ export const createContact = mutation({
       status: "UNREAD",
     });
 
-    // 管理者向けメール通知をバックグラウンド実行（低優先度カテゴリはResend送信を抑止）
-    if (!isLowPriorityContactCategory(trimmedCategory)) {
+    // 管理者向けメール通知をバックグラウンド実行（環境変数で除外指定された種別はDB保存のみ）
+    if (!getSilentNotifyCategories().has(trimmedCategory)) {
       await ctx.scheduler.runAfter(0, internal.contacts.sendNotificationEmail, {
         name: trimmedName,
         email: trimmedEmail,
