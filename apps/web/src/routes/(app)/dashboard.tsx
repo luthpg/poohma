@@ -1712,7 +1712,6 @@ function ServiceListItem({
           <RecordThumbnail
             icon={record.icon}
             ogpImage={record.ogpImage}
-            title={record.title}
             size="list"
           />
         </div>
@@ -1863,7 +1862,6 @@ function ServiceCard({
         <RecordThumbnail
           icon={record.icon}
           ogpImage={record.ogpImage}
-          title={record.title}
           size="card"
         />
       </div>

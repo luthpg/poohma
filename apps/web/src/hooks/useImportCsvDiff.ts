@@ -844,7 +844,9 @@ export function useImportCsvDiff(options?: UseImportCsvDiffOptions) {
                     ? updatedTitleReading
                     : undefined,
                   url: (row.URL || "").trim() || undefined,
-                  icon: (row.Icon || "").trim() || undefined,
+                  icon: item.changedFields.includes("Icon")
+                    ? (row.Icon || "").trim() || undefined
+                    : undefined,
                   memo: (row.Memo || "").trim() || undefined,
                   ownerType,
                   adminEmails: admins,

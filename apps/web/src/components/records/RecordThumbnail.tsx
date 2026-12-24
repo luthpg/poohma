@@ -53,7 +53,7 @@ export function getRecordIconComponent(icon?: string): LucideIcon {
 export interface RecordThumbnailProps {
   icon?: string;
   ogpImage?: string;
-  title: string;
+  alt?: string;
   size?: "card" | "header" | "list";
   className?: string;
 }
@@ -65,7 +65,7 @@ export interface RecordThumbnailProps {
 export function RecordThumbnail({
   icon,
   ogpImage,
-  title,
+  alt = "",
   size = "card",
   className = "",
 }: RecordThumbnailProps) {
@@ -104,7 +104,7 @@ export function RecordThumbnail({
     return (
       <img
         src={ogpImage}
-        alt={title}
+        alt={alt}
         onError={() => setFailedImageUrl(ogpImage)}
         className={`h-full w-full object-cover ${
           size === "card"

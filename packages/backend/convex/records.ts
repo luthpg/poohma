@@ -771,6 +771,8 @@ export const updateRecord = familyBoundMutation({
     }
 
     const now = Date.now();
+    const resolvedIcon =
+      args.data.icon !== undefined ? args.data.icon || undefined : record.icon;
     const patchData: Partial<Doc<"serviceRecords">> = {
       title: args.data.title,
       titleReading:
@@ -778,7 +780,7 @@ export const updateRecord = familyBoundMutation({
           ? args.data.titleReading
           : record.titleReading,
       url: args.data.url,
-      icon: args.data.icon || undefined,
+      icon: resolvedIcon,
       ogpImage: args.data.ogpImage,
       ogpDescription: args.data.ogpDescription,
       memo: args.data.memo,
@@ -814,7 +816,7 @@ export const updateRecord = familyBoundMutation({
     )
       diffFields.push("titleReading");
     if (record.url !== args.data.url) diffFields.push("url");
-    if ((record.icon || undefined) !== (args.data.icon || undefined))
+    if ((record.icon || undefined) !== (resolvedIcon || undefined))
       diffFields.push("icon");
     if (record.memo !== args.data.memo) diffFields.push("memo");
     if (

@@ -1274,7 +1274,6 @@ function RecordDetailComponent({
           <RecordThumbnail
             icon={record.icon}
             ogpImage={record.ogpImage}
-            title={record.title}
             size="header"
           />
           {/* URLリンクがあればオーバーレイ */}

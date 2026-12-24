@@ -802,7 +802,7 @@ export function useRecordForm(
         title: resolvedTitle,
         titleReading: currentTitleReading || undefined,
         url: values.url || undefined,
-        icon: values.icon || undefined,
+        icon: values.icon ?? "",
         ogpImage: resolvedOgpImage,
         ogpDescription: resolvedOgpDescription,
         memo: values.memo || undefined,
