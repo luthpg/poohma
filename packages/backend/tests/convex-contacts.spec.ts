@@ -208,4 +208,48 @@ describe("Convex Contacts (お問い合わせ機能)", () => {
       }),
     ).rejects.toThrow("メッセージは5文字以上3000文字以内で入力してください");
   });
+
+  it("「運営へのご意見・ご紹介」はDBに保存されるが、管理者への通知メールはスケジュールされないこと", async () => {
+    const t = setupTest();
+
+    const contactId = (await t.mutation(api.contacts.createContact, {
+      name: "営業 太郎",
+      email: "sales@example.com",
+      category: "運営へのご意見・ご紹介",
+      message: "御社サービス向けの新しいご提案についてご紹介させてください。",
+    })) as Id<"contacts"> | null;
+
+    expect(contactId).toBeDefined();
+    if (!contactId) throw new Error("contactId is null");
+
+    await t.run(async (ctx) => {
+      const contact = await ctx.db.get(contactId);
+      expect(contact).not.toBeNull();
+      expect(contact?.category).toBe("運営へのご意見・ご紹介");
+      expect(contact?.status).toBe("UNREAD");
+
+      const scheduled = await ctx.db.system
+        .query("_scheduled_functions")
+        .collect();
+      expect(scheduled.length).toBe(0);
+    });
+  });
+
+  it("通常カテゴリのお問い合わせは管理者への通知メールがスケジュールされること", async () => {
+    const t = setupTest();
+
+    await t.mutation(api.contacts.createContact, {
+      name: "一般 ユーザー",
+      email: "general@example.com",
+      category: "一般的なお問い合わせ",
+      message: "ログイン方法について教えていただけますでしょうか。",
+    });
+
+    await t.run(async (ctx) => {
+      const scheduled = await ctx.db.system
+        .query("_scheduled_functions")
+        .collect();
+      expect(scheduled.length).toBe(1);
+    });
+  });
 });

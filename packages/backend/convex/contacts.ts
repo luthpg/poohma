@@ -2,6 +2,7 @@ import { HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import {
   CONTACT_CATEGORIES,
   type ContactCategory,
+  isLowPriorityContactCategory,
 } from "@poohma/shared/constants/contacts";
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api";
@@ -112,15 +113,17 @@ export const createContact = mutation({
       status: "UNREAD",
     });
 
-    // 管理者向けメール通知をバックグラウンド実行
-    await ctx.scheduler.runAfter(0, internal.contacts.sendNotificationEmail, {
-      name: trimmedName,
-      email: trimmedEmail,
-      category: trimmedCategory,
-      message: trimmedMessage,
-      createdAt: now,
-      userId,
-    });
+    // 管理者向けメール通知をバックグラウンド実行（低優先度カテゴリはResend送信を抑止）
+    if (!isLowPriorityContactCategory(trimmedCategory)) {
+      await ctx.scheduler.runAfter(0, internal.contacts.sendNotificationEmail, {
+        name: trimmedName,
+        email: trimmedEmail,
+        category: trimmedCategory,
+        message: trimmedMessage,
+        createdAt: now,
+        userId,
+      });
+    }
 
     return contactId;
   },
