@@ -34,6 +34,7 @@ import {
   type FamilyMemberItem,
   ShareSettingsDialog,
 } from "@/components/records/RecordShareDialog";
+import { RecordThumbnail } from "@/components/records/RecordThumbnail";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -354,6 +355,7 @@ function RecordDetailComponent({
       title: record.title,
       titleReading: record.titleReading || "",
       url: record.url || "",
+      icon: record.icon || "",
       ogpImage: record.ogpImage || "",
       ogpDescription: record.ogpDescription || "",
       tags: record.tags,
@@ -409,6 +411,7 @@ function RecordDetailComponent({
                 title: record.title,
                 titleReading: record.titleReading || "",
                 url: record.url || "",
+                icon: record.icon || "",
                 ogpImage: record.ogpImage || "",
                 ogpDescription: record.ogpDescription || "",
                 tags: record.tags,
@@ -431,6 +434,7 @@ function RecordDetailComponent({
             title: record.title,
             titleReading: record.titleReading || "",
             url: record.url || "",
+            icon: record.icon || "",
             ogpImage: record.ogpImage || "",
             ogpDescription: record.ogpDescription || "",
             tags: record.tags,
@@ -627,6 +631,7 @@ function RecordDetailComponent({
               title: record.title,
               titleReading: record.titleReading || "",
               url: record.url || "",
+              icon: record.icon || "",
               ogpImage: record.ogpImage || "",
               ogpDescription: record.ogpDescription || "",
               tags: record.tags,
@@ -659,6 +664,7 @@ function RecordDetailComponent({
                     title: record.title,
                     titleReading: record.titleReading || "",
                     url: record.url || "",
+                    icon: record.icon || "",
                     ogpImage: record.ogpImage || "",
                     ogpDescription: record.ogpDescription || "",
                     tags: record.tags,
@@ -721,6 +727,7 @@ function RecordDetailComponent({
       title: record.title,
       titleReading: record.titleReading || "",
       url: record.url || "",
+      icon: record.icon || "",
       ogpImage: record.ogpImage || "",
       ogpDescription: record.ogpDescription || "",
       tags: record.tags,
@@ -1262,19 +1269,14 @@ function RecordDetailComponent({
       )}
 
       <div className="overflow-hidden rounded-lg bg-card shadow-card">
-        {/* OGP ヘッダー */}
+        {/* OGP・アイコン ヘッダー */}
         <div className="relative aspect-video w-full bg-muted md:aspect-[21/9]">
-          {record.ogpImage ? (
-            <img
-              src={record.ogpImage}
-              alt={record.title}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-4xl font-bold text-muted-foreground/30">
-              {record.title.slice(0, 1)}
-            </div>
-          )}
+          <RecordThumbnail
+            icon={record.icon}
+            ogpImage={record.ogpImage}
+            title={record.title}
+            size="header"
+          />
           {/* URLリンクがあればオーバーレイ */}
           {record.url && (
             <div className="absolute bottom-4 right-4 flex gap-2">
@@ -1293,6 +1295,7 @@ function RecordDetailComponent({
                         data: {
                           title: record.title,
                           url: record.url,
+                          icon: record.icon || undefined,
                           ogpImage: ogp.image || undefined,
                           ogpDescription: ogp.description || undefined,
                           memo: record.memo || undefined,

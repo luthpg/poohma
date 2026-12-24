@@ -156,6 +156,7 @@ export default defineSchema({
     title: v.string(),
     titleReading: v.optional(v.string()),
     url: v.optional(v.string()),
+    icon: v.optional(v.string()),
     ogpImage: v.optional(v.string()),
     ogpDescription: v.optional(v.string()),
     memo: v.optional(v.string()),

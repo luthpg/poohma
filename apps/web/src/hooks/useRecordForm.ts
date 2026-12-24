@@ -33,6 +33,7 @@ export interface RecordFormValues {
   title: string;
   titleReading: string;
   url: string;
+  icon: string;
   ogpImage: string;
   ogpDescription: string;
   memo: string;
@@ -57,6 +58,7 @@ export interface RecordSubmitPayload {
   title: string;
   titleReading?: string;
   url?: string;
+  icon?: string;
   ogpImage?: string;
   ogpDescription?: string;
   memo?: string;
@@ -98,6 +100,7 @@ const DEFAULT_VALUES: Omit<RecordFormValues, "credentials"> = {
   title: "",
   titleReading: "",
   url: "",
+  icon: "",
   ogpImage: "",
   ogpDescription: "",
   memo: "",
@@ -413,6 +416,7 @@ export function useRecordForm(
       if (field === "titleReading")
         return values.titleReading !== (baselineValues?.titleReading ?? "");
       if (field === "url") return values.url !== (baselineValues?.url ?? "");
+      if (field === "icon") return values.icon !== (baselineValues?.icon ?? "");
       if (field === "memo") return values.memo !== (baselineValues?.memo ?? "");
       if (field === "ownerType")
         return values.ownerType !== (baselineValues?.ownerType ?? "user");
@@ -627,6 +631,10 @@ export function useRecordForm(
     setValues((prev) => ({ ...prev, memo }));
   }, []);
 
+  const setIcon = useCallback((icon: string) => {
+    setValues((prev) => ({ ...prev, icon }));
+  }, []);
+
   const setOwnerType = useCallback((ownerType: "user" | "family") => {
     setValues((prev) => ({ ...prev, ownerType }));
   }, []);
@@ -794,6 +802,7 @@ export function useRecordForm(
         title: resolvedTitle,
         titleReading: currentTitleReading || undefined,
         url: values.url || undefined,
+        icon: values.icon || undefined,
         ogpImage: resolvedOgpImage,
         ogpDescription: resolvedOgpDescription,
         memo: values.memo || undefined,
@@ -900,6 +909,7 @@ export function useRecordForm(
     fetchFuriganaForTitle,
     setUrl,
     handleUrlBlur,
+    setIcon,
     setMemo,
     setOwnerType,
     setTags,
